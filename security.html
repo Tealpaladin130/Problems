@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBER_NEXUS | Advanced Threat Intelligence</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400;700;800&family=Space+Grotesk:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <style>
+        :root {
+            --bg: #050505;
+            --surface: #0a0a0c;
+            --primary: #00ff41; /* Matrix Green */
+            --alert: #ff003c;   /* Breach Red */
+            --cyan: #00e5ff;    /* Tech Blue */
+            --text-main: #e2e8f0;
+            --text-muted: #64748b;
+            --border: rgba(0, 255, 65, 0.15);
+            --glass: rgba(5, 5, 5, 0.85);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+        
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; text-transform: uppercase; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        /* --- CUSTOM CURSOR --- */
+        .cursor-dot {
+            width: 6px; height: 6px; background: var(--primary);
+            position: fixed; border-radius: 50%; pointer-events: none;
+            z-index: 9999; transform: translate(-50%, -50%);
+        }
+        .cursor-outline {
+            width: 40px; height: 40px; border: 1px solid var(--primary);
+            position: fixed; border-radius: 50%; pointer-events: none;
+            z-index: 9998; transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, background 0.2s;
+        }
+
+        /* --- BACKGROUND EFFECTS --- */
+        .cyber-grid {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-image: 
+                linear-gradient(rgba(0, 255, 65, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 65, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+            z-index: -2; pointer-events: none;
+        }
+
+        .scan-line {
+            position: fixed; top: 0; left: 0; width: 100%; height: 2px;
+            background: var(--primary); box-shadow: 0 0 15px var(--primary);
+            z-index: 9000; opacity: 0.5; pointer-events: none;
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed; top: 0; width: 100%; height: 70px;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 5%; z-index: 1000;
+            background: var(--glass); backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .logo { font-size: 1.5rem; font-weight: 900; letter-spacing: 2px; color: var(--text-main); }
+        .logo span { color: var(--primary); text-shadow: 0 0 10px rgba(0, 255, 65, 0.4); }
+        
+        .nav-links { display: flex; gap: 2.5rem; }
+        .nav-links a {
+            color: var(--text-muted); text-decoration: none; font-size: 0.75rem;
+            letter-spacing: 1px; transition: 0.3s; position: relative;
+        }
+        .nav-links a:hover { color: var(--primary); }
+        .nav-links a::before {
+            content: '>'; position: absolute; left: -15px; color: var(--primary);
+            opacity: 0; transition: 0.3s;
+        }
+        .nav-links a:hover::before { opacity: 1; }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 100vh; display: flex; flex-direction: column;
+            justify-content: center; padding: 0 10%; position: relative;
+        }
+
+        .system-status {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 8px 16px; background: rgba(0, 255, 65, 0.05);
+            border: 1px solid var(--primary); border-radius: 2px;
+            margin-bottom: 2rem; width: fit-content;
+        }
+        .status-dot { width: 8px; height: 8px; background: var(--primary); border-radius: 50%; box-shadow: 0 0 8px var(--primary); animation: blink 2s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        .hero-title {
+            font-size: clamp(4rem, 8vw, 7rem); line-height: 1;
+            margin-bottom: 1.5rem; letter-spacing: -2px;
+        }
+        
+        .hero-title span { color: var(--primary); }
+
+        .data-stream {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 2rem; margin-top: 4rem; border-top: 1px solid var(--border);
+            padding-top: 2rem;
+        }
+
+        .data-node p { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 5px; text-transform: uppercase; }
+        .data-node h4 { font-size: 2rem; color: var(--cyan); }
+
+        /* --- CORE ARCHITECTURE (NIST) --- */
+        section { padding: 120px 10%; position: relative; }
+        .sec-label { font-size: 0.8rem; color: var(--primary); margin-bottom: 1rem; display: block; letter-spacing: 2px; }
+        .sec-title { font-size: 3rem; margin-bottom: 3rem; letter-spacing: -1px; }
+
+        .nist-grid {
+            display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .nist-card {
+            background: var(--surface); border: 1px solid var(--border);
+            padding: 2rem 1.5rem; border-radius: 4px; transition: 0.4s;
+            position: relative; overflow: hidden;
+        }
+        .nist-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px;
+        }
+        .nist-card:nth-child(1)::before { background: #3b82f6; } /* Identify */
+        .nist-card:nth-child(2)::before { background: #8b5cf6; } /* Protect */
+        .nist-card:nth-child(3)::before { background: #f59e0b; } /* Detect */
+        .nist-card:nth-child(4)::before { background: #ef4444; } /* Respond */
+        .nist-card:nth-child(5)::before { background: #10b981; } /* Recover */
+
+        .nist-card:hover { transform: translateY(-10px); background: rgba(0, 255, 65, 0.02); border-color: var(--primary); }
+        .nist-card h3 { font-size: 1.2rem; margin-bottom: 1rem; }
+        .nist-card p { font-size: 0.8rem; color: var(--text-muted); }
+
+        /* --- ZERO TRUST FRAMEWORK --- */
+        .zt-container {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+            align-items: center;
+        }
+
+        .zt-visual {
+            position: relative; height: 500px; border: 1px solid var(--border);
+            background: radial-gradient(circle at center, rgba(0, 229, 255, 0.1) 0%, transparent 70%);
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        .zt-core {
+            width: 150px; height: 150px; border: 2px solid var(--cyan);
+            border-radius: 50%; display: flex; justify-content: center;
+            align-items: center; text-align: center; box-shadow: 0 0 30px rgba(0, 229, 255, 0.2);
+            z-index: 2; background: var(--bg);
+        }
+
+        .orbit {
+            position: absolute; border: 1px dashed rgba(255,255,255,0.1);
+            border-radius: 50%; transform-origin: center;
+        }
+        .orbit-1 { width: 300px; height: 300px; animation: spin 20s linear infinite; }
+        .orbit-2 { width: 450px; height: 450px; animation: spin 30s linear infinite reverse; }
+
+        .orbit-node {
+            position: absolute; width: 10px; height: 10px; background: var(--alert);
+            border-radius: 50%; top: -5px; left: 50%; transform: translateX(-50%);
+            box-shadow: 0 0 10px var(--alert);
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .zt-list { list-style: none; }
+        .zt-list li {
+            padding: 1.5rem; border: 1px solid var(--glass-border);
+            margin-bottom: 1rem; border-radius: 4px; background: rgba(255,255,255,0.01);
+        }
+        .zt-list h4 { color: var(--cyan); margin-bottom: 0.5rem; }
+        .zt-list p { font-size: 0.9rem; color: var(--text-muted); }
+
+        /* --- MITRE ATT&CK & THREATS --- */
+        .threat-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .threat-card {
+            background: var(--surface); padding: 2.5rem;
+            border-left: 4px solid var(--alert); position: relative;
+        }
+        
+        .t-id { position: absolute; top: 10px; right: 15px; font-size: 0.7rem; color: var(--alert); }
+        .threat-card h3 { font-size: 1.5rem; margin-bottom: 1rem; }
+        .threat-card p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+        
+        .mitigation {
+            padding: 1rem; background: rgba(0, 255, 65, 0.05);
+            border: 1px solid var(--border); font-size: 0.85rem;
+        }
+        .mitigation span { color: var(--primary); font-weight: 700; display: block; margin-bottom: 5px; }
+
+        /* --- CRYPTOGRAPHY --- */
+        .crypto-section {
+            background: linear-gradient(180deg, var(--bg) 0%, #0a0e17 100%);
+            border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+        }
+
+        .code-panel {
+            background: #020202; border: 1px solid #1e293b;
+            border-radius: 6px; padding: 2rem; font-size: 0.85rem;
+            color: #a8b2c1; overflow-x: auto; margin-top: 2rem;
+        }
+        .c-keyword { color: #c678dd; }
+        .c-func { color: #61afef; }
+        .c-string { color: #98c379; }
+        .c-comment { color: #5c6370; font-style: italic; }
+
+        /* --- INTELLIGENCE DATABASE (FAQ) --- */
+        .db-container {
+            max-width: 900px; margin: 0 auto;
+            border: 1px solid var(--glass-border); background: var(--surface);
+        }
+
+        .db-row { border-bottom: 1px solid var(--glass-border); }
+        .db-row:last-child { border-bottom: none; }
+
+        .db-query {
+            padding: 1.5rem 2rem; cursor: none; display: flex; align-items: center;
+            font-size: 1rem; font-weight: 700; color: var(--text-main);
+            background: rgba(255,255,255,0.02); transition: 0.3s;
+        }
+        .db-query:hover { background: rgba(0, 255, 65, 0.05); color: var(--primary); }
+        .db-query::before { content: '>'; margin-right: 15px; color: var(--primary); font-family: 'JetBrains Mono'; }
+
+        .db-response {
+            max-height: 0; overflow: hidden; padding: 0 2rem;
+            transition: max-height 0.4s ease, padding 0.4s ease;
+            color: var(--text-muted); font-size: 0.95rem;
+        }
+        .db-row.active .db-response { max-height: 500px; padding: 0 2rem 2rem 2rem; }
+
+        /* --- FOOTER --- */
+        footer {
+            padding: 40px 10%; background: #000; border-top: 1px solid var(--alert);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        @media (max-width: 1024px) {
+            .nist-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+            .zt-container { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .hero-title { font-size: 3.5rem; }
+            .data-stream { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+        }
+        .btn-return {
+    /* Настройка кнопки как блочного элемента, чтобы работали отступы */
+    display: inline-block;
+    
+    /* Отступы от других объектов (сверху/снизу 40px, по бокам 20px) */
+    margin: 40px 20px; 
+    
+    /* Внутренние отступы для текста */
+    padding: 14px 36px;
+    
+    /* Очень светлый голубой фон */
+    background-color: #dbeafe; 
+    
+    /* Цвет текста (сделал темно-синим для читаемости на светлом фоне) */
+    color: #1e3a8a; 
+    
+    text-decoration: none;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    border-radius: 30px; /* Закругленные края */
+    
+    /* Та самая размытая тень цвета фона (X, Y, размытие, цвет) */
+    box-shadow: 0 12px 25px rgba(219, 234, 254, 0.9); 
+    
+    /* Плавная анимация при наведении */
+    transition: all 0.3s ease; 
+    left: 35%;
+}
+
+/* Эффект при наведении курсора */
+.btn-return:hover {
+    transform: translateY(-4px); /* Слегка "взлетает" вверх */
+    box-shadow: 0 16px 35px rgba(219, 234, 254, 1); /* Тень становится шире и ярче */
+}
+    </style>
+</head>
+<body>
+
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-outline" id="cursor-outline"></div>
+
+    <div class="cyber-grid"></div>
+    <div class="scan-line" id="scan-line"></div>
+
+    <nav>
+        <div class="logo">CYBER<span>_NEXUS</span></div>
+        <div class="nav-links mono">
+            <a href="#nist">NIST_CSF</a>
+            <a href="#zerotrust">ZERO_TRUST</a>
+            <a href="#threats">ATT&CK</a>
+            <a href="#crypto">CRYPTOGRAPHY</a>
+            <a href="#db">INTEL_DB</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="system-status mono">
+            <div class="status-dot"></div>
+            DEFCON 3: ELEVATED RISK STATE
+        </div>
+        
+        <h1 class="hero-title">
+            <div class="scramble-text" data-text="ADVANCED">ADVANCED</div>
+            <div class="scramble-text" data-text="THREAT">THREAT</div>
+            <span class="scramble-text" data-text="INTELLIGENCE">INTELLIGENCE</span>
+        </h1>
+        
+        <p style="max-width: 700px; font-size: 1.1rem; color: var(--text-muted);">
+            Проектирование отказоустойчивых систем безопасности. Интеграция превентивных мер, непрерывного мониторинга и криптографической защиты данных в эпоху изощренных APT-группировок.
+        </p>
+
+        <div class="data-stream mono">
+            <div class="data-node">
+                <p>Global Dwell Time (Average)</p>
+                <h4 class="counter" data-target="16">0</h4>
+                <p style="color: var(--alert); margin-top: 5px;">DAYS BEFORE DETECTION</p>
+            </div>
+            <div class="data-node">
+                <p>Zero-Day Exploits Blocked</p>
+                <h4 class="counter" data-target="8492">0</h4>
+                <p style="color: var(--primary); margin-top: 5px;">LAST 24 HOURS</p>
+            </div>
+            <div class="data-node">
+                <p>Encryption Standard</p>
+                <h4 style="color: var(--text-main);">AES-256</h4>
+                <p style="color: var(--cyan); margin-top: 5px;">GCM / GALOIS COUNTER MODE</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="nist">
+        <span class="sec-label mono">PROTOCOL 01</span>
+        <h2 class="sec-title scramble-text" data-text="NIST CYBERSECURITY FRAMEWORK">NIST CYBERSECURITY FRAMEWORK</h2>
+        <p style="margin-bottom: 3rem; color: var(--text-muted); max-width: 800px;">Фундаментальная структура управления рисками кибербезопасности, разработанная Национальным институтом стандартов и технологий США. Обеспечивает комплексный подход от оценки до восстановления.</p>
+        
+        
+
+        <div class="nist-grid mt-4">
+            <div class="nist-card gs-up">
+                <h3 class="mono">IDENTIFY</h3>
+                <p>Аудит активов (Hardware/Software), оценка рисков, инвентаризация уязвимостей и управление цепочками поставок (Supply Chain Risk Management).</p>
+            </div>
+            <div class="nist-card gs-up">
+                <h3 class="mono">PROTECT</h3>
+                <p>Управление доступом (IAM, PAM), обучение персонала, шифрование данных (Data at Rest / in Transit), сегментация сети и хардэнинг систем.</p>
+            </div>
+            <div class="nist-card gs-up">
+                <h3 class="mono">DETECT</h3>
+                <p>Непрерывный мониторинг безопасности (SIEM/SOC), анализ аномалий и поведенческий анализ (UEBA), выявление компрометации (IOCs).</p>
+            </div>
+            <div class="nist-card gs-up">
+                <h3 class="mono">RESPOND</h3>
+                <p>Сдерживание угроз (Containment), анализ инцидента (Forensics), митигация атаки и оркестрация автоматических реакций (SOAR).</p>
+            </div>
+            <div class="nist-card gs-up">
+                <h3 class="mono">RECOVER</h3>
+                <p>Восстановление из изолированных резервных копий (Air-gapped backups), улучшение систем и коммуникация с регуляторами и клиентами.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="zerotrust" style="background: rgba(255,255,255,0.01);">
+        <span class="sec-label mono">PROTOCOL 02</span>
+        <h2 class="sec-title scramble-text" data-text="ZERO TRUST ARCHITECTURE">ZERO TRUST ARCHITECTURE</h2>
+        
+        
+
+        <div class="zt-container mt-4">
+            <div class="zt-visual gs-up">
+                <div class="orbit orbit-1"><div class="orbit-node"></div></div>
+                <div class="orbit orbit-2"><div class="orbit-node" style="background: var(--cyan); box-shadow: 0 0 10px var(--cyan);"></div></div>
+                <div class="zt-core mono">
+                    <div>
+                        <b style="font-size: 1.5rem; color: #fff;">ZTA</b><br>
+                        <span style="font-size: 0.6rem; color: var(--cyan);">POLICY ENGINE</span>
+                    </div>
+                </div>
+            </div>
+            
+            <ul class="zt-list">
+                <li class="gs-up">
+                    <h4 class="mono">1. ВЕРИФИКУЙ ЯВНО (Verify Explicitly)</h4>
+                    <p>Аутентификация и авторизация на основе всех доступных точек данных: идентификация пользователя, местоположение, здоровье устройства (MDM), служба или рабочая нагрузка.</p>
+                </li>
+                <li class="gs-up">
+                    <h4 class="mono">2. МИНИМАЛЬНЫЕ ПРИВИЛЕГИИ (Least Privilege)</h4>
+                    <p>Ограничение доступа пользователя только тем, что необходимо для выполнения конкретной задачи с помощью JIT (Just-In-Time) и JEA (Just-Enough-Access) политик.</p>
+                </li>
+                <li class="gs-up">
+                    <h4 class="mono">3. ПРЕДПОЛАГАЙ ВЗЛОМ (Assume Breach)</h4>
+                    <p>Микросегментация сетей. Сквозное шифрование. Использование аналитики для получения видимости, обнаружения угроз и улучшения защиты в реальном времени.</p>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="threats">
+        <span class="sec-label mono">THREAT INTELLIGENCE</span>
+        <h2 class="sec-title scramble-text" data-text="TACTICS, TECHNIQUES & PROCEDURES">TACTICS, TECHNIQUES & PROCEDURES</h2>
+        <p style="margin-bottom: 3rem; color: var(--text-muted); max-width: 800px;">Матрица <b>MITRE ATT&CK®</b> — это глобальная база знаний о тактиках и методах злоумышленников, основанная на реальных наблюдениях. Ниже приведен разбор критических векторов атак.</p>
+
+        
+
+        <div class="threat-grid mt-4">
+            <div class="threat-card gs-up">
+                <span class="t-id mono">TA0001</span>
+                <h3 class="mono">Initial Access</h3>
+                <p>Методы проникновения в сеть. Включает Spearphishing (целевой фишинг), использование уязвимостей в публично доступных приложениях (CVE) и компрометацию валидных учетных записей.</p>
+                <div class="mitigation mono">
+                    <span>> MITIGATION</span>
+                    MFA (FIDO2/WebAuthn), Patch Management, Email Sandboxing.
+                </div>
+            </div>
+            
+            <div class="threat-card gs-up">
+                <span class="t-id mono">TA0004</span>
+                <h3 class="mono">Privilege Escalation</h3>
+                <p>Методы, используемые для получения прав администратора/SYSTEM. Использование уязвимостей ядра (Kernel Exploits), обход UAC, инъекция DLL (DLL Hijacking).</p>
+                <div class="mitigation mono">
+                    <span>> MITIGATION</span>
+                    Endpoint Detection & Response (EDR), Privilege Access Management (PAM).
+                </div>
+            </div>
+
+            <div class="threat-card gs-up">
+                <span class="t-id mono">TA0008</span>
+                <h3 class="mono">Lateral Movement</h3>
+                <p>Горизонтальное перемещение по сети после первоначального взлома. Использование Pass-the-Hash (PtH), протоколов RDP/SMB, удаленного выполнения кода (WMI/WinRM).</p>
+                <div class="mitigation mono">
+                    <span>> MITIGATION</span>
+                    Network Microsegmentation, LAPS (Local Administrator Password Solution).
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="crypto" class="crypto-section">
+        <span class="sec-label mono">CRYPTOGRAPHY CORE</span>
+        <h2 class="sec-title scramble-text" data-text="ENCRYPTION & POST-QUANTUM">ENCRYPTION & POST-QUANTUM</h2>
+        
+        
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start;" class="mt-4">
+            <div>
+                <h3 style="color: var(--cyan); margin-bottom: 1rem; font-size: 1.5rem;">Симметричная vs Асимметричная</h3>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+                    <b>AES-256</b> (Симметричная) — золотой стандарт для шифрования данных "в покое" (Data at Rest). Использует ключ длиной 256 бит (1.1 x 10^77 комбинаций).<br><br>
+                    <b>RSA-4096 / ECC</b> (Асимметричная) — используется для безопасного обмена ключами и цифровых подписей. Опирается на вычислительную сложность факторизации простых чисел или дискретного логарифмирования на эллиптических кривых.
+                </p>
+                
+                <h3 style="color: var(--alert); margin-bottom: 1rem; margin-top: 2rem; font-size: 1.5rem;">Постквантовая Угроза (Q-Day)</h3>
+                <p style="color: var(--text-muted);">
+                    Алгоритм Шора, запущенный на квантовом компьютере достаточной мощности, способен взломать RSA и ECC за часы. Переход на криптографию на решетках (Lattice-based cryptography), такую как алгоритм <b>CRYSTALS-Kyber</b> (выбранный NIST), критически важен сегодня из-за угрозы "Harvest Now, Decrypt Later".
+                </p>
+            </div>
+            
+            <div class="code-panel gs-up mono">
+<span class="c-comment">// AES-256-GCM Encryption Flow (Python/Cryptography)</span>
+
+<span class="c-keyword">from</span> cryptography.hazmat.primitives.ciphers <span class="c-keyword">import</span> Cipher, algorithms, modes
+<span class="c-keyword">import</span> os
+
+<span class="c-keyword">def</span> <span class="c-func">encrypt_data</span>(plaintext: <span class="c-func">bytes</span>, key: <span class="c-func">bytes</span>):
+    <span class="c-comment"># Generate a random 96-bit Initialization Vector (IV/Nonce)</span>
+    iv = os.urandom(<span class="c-string">12</span>)
+    
+    <span class="c-comment"># Create AES GCM Cipher</span>
+    cipher = Cipher(algorithms.AES(key), modes.GCM(iv))
+    encryptor = cipher.encryptor()
+    
+    <span class="c-comment"># Encrypt and get ciphertext</span>
+    ciphertext = encryptor.update(plaintext) + encryptor.finalize()
+    
+    <span class="c-comment"># Return IV, Ciphertext, and the Authentication Tag (16 bytes)</span>
+    <span class="c-keyword">return</span> iv, ciphertext, encryptor.tag
+
+<span class="c-comment">// GCM mode ensures both Confidentiality AND Integrity (Authenticity)</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="db">
+        <div style="text-align: center; margin-bottom: 4rem;">
+            <span class="sec-label mono">QUERY INTERFACE</span>
+            <h2 class="sec-title scramble-text" data-text="THREAT INTEL DATABASE">THREAT INTEL DATABASE</h2>
+        </div>
+
+        <div class="db-container gs-up">
+            <div class="db-row">
+                <div class="db-query mono">SELECT definition FROM DB WHERE concept = 'Ransomware';</div>
+                <div class="db-response">
+                    <p><b>Ransomware (Программа-вымогатель)</b> — тип вредоносного ПО, которое шифрует файлы жертвы или блокирует доступ к системе, требуя выкуп (обычно в криптовалюте) за ключ расшифровки. Современные атаки используют "двойное вымогательство" (Double Extortion): злоумышленники не только шифруют данные, но и крадут их, угрожая публикацией конфиденциальной информации в случае неуплаты.</p>
+                </div>
+            </div>
+            <div class="db-row">
+                <div class="db-query mono">SELECT details FROM DB WHERE protocol = 'OAuth 2.0 / SAML';</div>
+                <div class="db-response">
+                    <p><b>OAuth 2.0</b> — это протокол авторизации, позволяющий приложению получить ограниченный доступ к ресурсам пользователя на другом сервисе без передачи пароля (используются Access Tokens).<br><br><b>SAML (Security Assertion Markup Language)</b> — XML-основанный стандарт для обмена данными аутентификации и авторизации между поставщиком идентификации (IdP) и поставщиком услуг (SP). Является основой корпоративного Single Sign-On (SSO).</p>
+                </div>
+            </div>
+            <div class="db-row">
+                <div class="db-query mono">SELECT differences FROM DB WHERE target = 'SIEM vs SOAR vs XDR';</div>
+                <div class="db-response">
+                    <p><b>SIEM</b> (Security Information and Event Management): Собирает логи со всей инфраструктуры, коррелирует события и генерирует алерты. Это "мозг", который видит картину целиком.<br><br><b>SOAR</b> (Security Orchestration, Automation, and Response): Получает алерты от SIEM и автоматически выполняет сценарии реагирования (Playbooks), например, блокировку IP на фаерволе.<br><br><b>XDR</b> (Extended Detection and Response): Эволюция EDR. Интегрирует данные с эндпоинтов, сетей и облаков в единую платформу "из коробки" для более точного обнаружения и автоматизированного реагирования.</p>
+                </div>
+            </div>
+            <div class="db-row">
+                <div class="db-query mono">SELECT methodology FROM DB WHERE process = 'Penetration Testing';</div>
+                <div class="db-response">
+                    <p><b>Тестирование на проникновение (Pentest)</b> проводится по методологиям типа PTES или OWASP. Включает этапы:<br>
+                    1. <i>Reconnaissance (Разведка)</i>: Сбор OSINT, сканирование портов (Nmap).<br>
+                    2. <i>Vulnerability Analysis</i>: Поиск уязвимостей (Nessus, Burp Suite).<br>
+                    3. <i>Exploitation</i>: Эксплуатация найденных уязвимостей (Metasploit) для получения доступа.<br>
+                    4. <i>Post-Exploitation</i>: Закрепление, сбор хешей, повышение привилегий.<br>
+                    5. <i>Reporting</i>: Составление отчета с рекомендациями по устранению (Remediation).</p>
+                </div>
+            </div>
+        </div>
+    </section>
+ <a href="index.html" class="btn-return">Вернуться</a>
+    <footer>
+        <div class="mono" style="color: var(--alert); font-weight: 700;">
+            WARNING: UNAUTHORIZED ACCESS IS STRICTLY PROHIBITED.
+        </div>
+        <div class="mono" style="font-size: 0.8rem; color: var(--text-muted);">
+            CYBER_NEXUS KERNEL v2.0 // © 2026 ENCRYPTED SYSTEMS
+        </div>
+    </footer>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // --- CUSTOM CURSOR LOGIC ---
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorOutline = document.getElementById('cursor-outline');
+
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+            
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+            
+            // Adding a slight delay to the outline for smoothness
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 500, fill: "forwards" });
+        });
+
+        // Hover effect for interactive elements
+        const interactives = document.querySelectorAll('a, .db-query, .nist-card');
+        interactives.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorOutline.style.width = '60px';
+                cursorOutline.style.height = '60px';
+                cursorOutline.style.backgroundColor = 'rgba(0, 255, 65, 0.1)';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorOutline.style.width = '40px';
+                cursorOutline.style.height = '40px';
+                cursorOutline.style.backgroundColor = 'transparent';
+            });
+        });
+
+        // --- SCAN LINE ANIMATION ---
+        gsap.to("#scan-line", {
+            top: "100%",
+            duration: 4,
+            ease: "none",
+            repeat: -1
+        });
+
+        // --- SCRAMBLE TEXT EFFECT ---
+        class ScrambleText {
+            constructor(el) {
+                this.el = el;
+                this.chars = '!<>-_\\/[]{}—=+*^?#________';
+                this.update = this.update.bind(this);
+            }
+            setText(newText) {
+                const oldText = this.el.innerText;
+                const length = Math.max(oldText.length, newText.length);
+                const promise = new Promise((resolve) => this.resolve = resolve);
+                this.queue = [];
+                for (let i = 0; i < length; i++) {
+                    const from = oldText[i] || '';
+                    const to = newText[i] || '';
+                    const start = Math.floor(Math.random() * 40);
+                    const end = start + Math.floor(Math.random() * 40);
+                    this.queue.push({ from, to, start, end });
+                }
+                cancelAnimationFrame(this.frameRequest);
+                this.frame = 0;
+                this.update();
+                return promise;
+            }
+            update() {
+                let output = '';
+                let complete = 0;
+                for (let i = 0, n = this.queue.length; i < n; i++) {
+                    let { from, to, start, end, char } = this.queue[i];
+                    if (this.frame >= end) {
+                        complete++;
+                        output += to;
+                    } else if (this.frame >= start) {
+                        if (!char || Math.random() < 0.28) {
+                            char = this.randomChar();
+                            this.queue[i].char = char;
+                        }
+                        output += `<span style="color:var(--primary);">${char}</span>`;
+                    } else {
+                        output += from;
+                    }
+                }
+                this.el.innerHTML = output;
+                if (complete === this.queue.length) {
+                    this.resolve();
+                } else {
+                    this.frameRequest = requestAnimationFrame(this.update);
+                    this.frame++;
+                }
+            }
+            randomChar() {
+                return this.chars[Math.floor(Math.random() * this.chars.length)];
+            }
+        }
+
+        // --- INITIALIZE GSAP & SCRAMBLE ---
+        window.addEventListener('load', () => {
+            
+            // Scramble on Scroll Trigger
+            document.querySelectorAll('.scramble-text').forEach(el => {
+                const fx = new ScrambleText(el);
+                const originalText = el.getAttribute('data-text');
+                
+                ScrollTrigger.create({
+                    trigger: el,
+                    start: "top 85%",
+                    onEnter: () => fx.setText(originalText),
+                    once: true // Scramble only once when it comes into view
+                });
+            });
+
+            // Counters
+            gsap.utils.toArray('.counter').forEach(counter => {
+                const target = parseFloat(counter.getAttribute('data-target'));
+                gsap.to(counter, {
+                    scrollTrigger: { trigger: counter, start: "top 90%" },
+                    innerText: target,
+                    duration: 2.5,
+                    snap: { innerText: 1 },
+                    ease: "power2.out"
+                });
+            });
+
+            // General Upward Reveal
+            gsap.utils.toArray('.gs-up').forEach(elem => {
+                gsap.from(elem, {
+                    scrollTrigger: {
+                        trigger: elem,
+                        start: "top 85%"
+                    },
+                    y: 40,
+                    opacity: 0,
+                    duration: 0.8,
+                    ease: "power2.out"
+                });
+            });
+
+            // Database Accordion Logic
+            document.querySelectorAll('.db-query').forEach(query => {
+                query.addEventListener('click', () => {
+                    const row = query.parentElement;
+                    
+                    // Optional: Close others
+                    document.querySelectorAll('.db-row').forEach(item => {
+                        if (item !== row) item.classList.remove('active');
+                    });
+
+                    row.classList.toggle('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

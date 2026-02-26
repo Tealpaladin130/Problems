@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S.T.E.M. NEXUS | Fundamental Knowledge Core</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700;800&family=Space+Grotesk:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <style>
+        :root {
+            --bg: #030508;
+            --surface: #0a0f16;
+            --science: #00e5ff; /* Cyan */
+            --tech: #b000ff;    /* Purple */
+            --eng: #ff3d00;     /* Orange */
+            --math: #00ff87;    /* Green */
+            --text-main: #f8fafc;
+            --text-muted: #64748b;
+            --glass: rgba(10, 15, 22, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        /* --- BACKGROUND ANIMATIONS --- */
+        .ambient-bg {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: 
+                radial-gradient(circle at 15% 50%, rgba(0, 229, 255, 0.04), transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(176, 0, 255, 0.04), transparent 50%),
+                radial-gradient(circle at 50% 80%, rgba(0, 255, 135, 0.03), transparent 50%);
+            z-index: -2;
+        }
+
+        .grid-bg {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-image: linear-gradient(var(--glass-border) 1px, transparent 1px),
+                              linear-gradient(90deg, var(--glass-border) 1px, transparent 1px);
+            background-size: 50px 50px;
+            mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+            -webkit-mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+            z-index: -1; opacity: 0.5;
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed; top: 0; width: 100%; height: 80px;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 5%; z-index: 1000;
+            background: var(--glass); backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+        
+        .logo { font-size: 1.8rem; font-weight: 900; letter-spacing: -1px; }
+        .logo span { color: var(--science); }
+        
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a {
+            color: var(--text-muted); text-decoration: none; font-size: 0.8rem;
+            text-transform: uppercase; font-weight: 700; transition: 0.3s;
+        }
+        .nav-links a:hover { color: var(--text-main); }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            min-height: 100vh; display: flex; flex-direction: column;
+            justify-content: center; padding: 0 10%; position: relative;
+            perspective: 1000px;
+        }
+
+        .hero-badge {
+            display: inline-block; padding: 6px 12px; border: 1px solid var(--science);
+            border-radius: 4px; color: var(--science); font-size: 0.8rem;
+            background: rgba(0, 229, 255, 0.05); margin-bottom: 2rem;
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+        }
+
+        .hero-title {
+            font-size: clamp(3.5rem, 8vw, 7rem); line-height: 0.95;
+            text-transform: uppercase; margin-bottom: 1.5rem; letter-spacing: -2px;
+        }
+
+        .hero-desc {
+            max-width: 800px; font-size: 1.2rem; color: var(--text-muted);
+            line-height: 1.8; margin-bottom: 3rem;
+        }
+
+        .hero-stats {
+            display: flex; gap: 4rem; border-top: 1px solid var(--glass-border);
+            padding-top: 2rem;
+        }
+        
+        .stat-item h4 { font-size: 2.5rem; color: var(--text-main); }
+        .stat-item p { color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; }
+
+        /* --- GENERAL SECTIONS --- */
+        section { padding: 120px 10%; position: relative; }
+        .section-header { margin-bottom: 4rem; }
+        .section-num { font-size: 1rem; color: var(--text-muted); margin-bottom: 1rem; display: block; }
+        .section-title { font-size: 3.5rem; letter-spacing: -1px; }
+
+        /* --- MASSIVE DATA CARDS (4 PILLARS) --- */
+        .pillar-grid {
+            display: grid; grid-template-columns: 1fr; gap: 4rem;
+        }
+
+        .pillar-row {
+            display: grid; grid-template-columns: 1fr 1.5fr; gap: 4rem;
+            align-items: center; background: var(--surface);
+            border: 1px solid var(--glass-border); border-radius: 24px;
+            padding: 4rem; position: relative; overflow: hidden;
+            transition: 0.5s;
+        }
+
+        .pillar-row:hover { border-color: rgba(255,255,255,0.2); transform: translateY(-5px); }
+        
+        .pillar-row::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 6px; height: 100%;
+        }
+        .pillar-s::before { background: var(--science); }
+        .pillar-t::before { background: var(--tech); }
+        .pillar-e::before { background: var(--eng); }
+        .pillar-m::before { background: var(--math); }
+
+        .pillar-bg-letter {
+            position: absolute; right: -5%; top: -10%; font-size: 30rem;
+            font-family: 'Space Grotesk'; font-weight: 900; opacity: 0.02;
+            line-height: 1; pointer-events: none;
+        }
+
+        .pillar-content h3 { font-size: 3rem; margin-bottom: 1.5rem; }
+        .pillar-content p { color: var(--text-muted); font-size: 1.1rem; margin-bottom: 2rem; }
+
+        .data-list { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        .data-item { background: rgba(0,0,0,0.3); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--glass-border); }
+        .data-item h5 { font-size: 1.1rem; margin-bottom: 0.5rem; color: #fff; }
+        .data-item p { font-size: 0.9rem; color: var(--text-muted); margin: 0; }
+        
+        /* Math specific formatting */
+        .formula { font-family: 'Cambria Math', 'Times New Roman', serif; font-size: 1.2rem; color: var(--math); letter-spacing: 1px; }
+
+        /* --- CONVERGENCE MATRIX --- */
+        .matrix-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem; margin-top: 3rem;
+        }
+
+        .matrix-card {
+            background: linear-gradient(145deg, var(--surface) 0%, #030508 100%);
+            border: 1px solid var(--glass-border); padding: 3rem;
+            border-radius: 16px; position: relative;
+        }
+
+        .matrix-card::after {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at top right, rgba(255,255,255,0.05), transparent 50%);
+            pointer-events: none; border-radius: 16px;
+        }
+
+        .matrix-tags { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .mtag { padding: 4px 10px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; }
+        .mtag.s { background: rgba(0, 229, 255, 0.1); color: var(--science); border: 1px solid var(--science); }
+        .mtag.t { background: rgba(176, 0, 255, 0.1); color: var(--tech); border: 1px solid var(--tech); }
+        .mtag.e { background: rgba(255, 61, 0, 0.1); color: var(--eng); border: 1px solid var(--eng); }
+        .mtag.m { background: rgba(0, 255, 135, 0.1); color: var(--math); border: 1px solid var(--math); }
+
+        /* --- MASSIVE DATA VAULT (FAQ/INFO) --- */
+        .vault-container { max-width: 1000px; margin: 0 auto; }
+        .vault-item {
+            border: 1px solid var(--glass-border); margin-bottom: 1rem;
+            background: var(--surface); border-radius: 8px; overflow: hidden;
+        }
+        .vault-header {
+            padding: 2rem; cursor: pointer; display: flex; justify-content: space-between;
+            align-items: center; font-family: 'Space Grotesk'; font-size: 1.2rem;
+            font-weight: 700; transition: 0.3s;
+        }
+        .vault-header:hover { background: rgba(255,255,255,0.02); }
+        .vault-content {
+            max-height: 0; overflow: hidden; padding: 0 2rem;
+            transition: max-height 0.5s cubic-bezier(0.16, 1, 0.3, 1), padding 0.5s;
+            color: var(--text-muted); font-size: 1rem;
+        }
+        .vault-item.active .vault-content { max-height: 800px; padding: 0 2rem 2rem 2rem; }
+        
+        .code-block {
+            background: #000; padding: 1.5rem; border-radius: 8px; font-family: 'JetBrains Mono';
+            font-size: 0.85rem; color: #a8b2c1; margin-top: 1rem; overflow-x: auto;
+            border: 1px solid #1e293b;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            padding: 60px 10%; border-top: 1px solid var(--glass-border);
+            display: flex; justify-content: space-between; align-items: center;
+            background: #010203;
+        }
+
+        @media (max-width: 1024px) {
+            .pillar-row { grid-template-columns: 1fr; padding: 3rem; }
+            .hero-title { font-size: 4rem; }
+            .hero-stats { flex-wrap: wrap; gap: 2rem; }
+        }
+        @media (max-width: 768px) {
+            .data-list { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+        }
+        .btn-return {
+    /* Настройка кнопки как блочного элемента, чтобы работали отступы */
+    display: inline-block;
+    
+    /* Отступы от других объектов (сверху/снизу 40px, по бокам 20px) */
+    margin: 40px 20px; 
+    
+    /* Внутренние отступы для текста */
+    padding: 14px 36px;
+    
+    /* Очень светлый голубой фон */
+    background-color: #dbeafe; 
+    
+    /* Цвет текста (сделал темно-синим для читаемости на светлом фоне) */
+    color: #1e3a8a; 
+    
+    text-decoration: none;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    border-radius: 30px; /* Закругленные края */
+    
+    /* Та самая размытая тень цвета фона (X, Y, размытие, цвет) */
+    box-shadow: 0 12px 25px rgba(219, 234, 254, 0.9); 
+    
+    /* Плавная анимация при наведении */
+    transition: all 0.3s ease; 
+    left: 35%;
+}
+
+/* Эффект при наведении курсора */
+.btn-return:hover {
+    transform: translateY(-4px); /* Слегка "взлетает" вверх */
+    box-shadow: 0 16px 35px rgba(219, 234, 254, 1); /* Тень становится шире и ярче */
+}
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg"></div>
+    <div class="grid-bg" id="gridBg"></div>
+
+    <nav>
+        <div class="logo">STEM<span>_NEXUS</span></div>
+        <div class="nav-links mono">
+            <a href="#science">Science</a>
+            <a href="#tech">Technology</a>
+            <a href="#eng">Engineering</a>
+            <a href="#math">Math</a>
+            <a href="#vault">Data_Vault</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-badge mono">VERSION 9.0 // KNOWLEDGE ARCHIVE</div>
+        <h1 class="hero-title reveal-text">
+            Архитектура<br>
+            <span style="color: var(--text-muted);">Цивилизации</span>
+        </h1>
+        <p class="hero-desc reveal-fade">
+            Наука объясняет Вселенную. Технологии расширяют наши возможности. Инженерия строит будущее. Математика описывает всё это. Исчерпывающее руководство по фундаментальным основам современного мира.
+        </p>
+        <div class="hero-stats reveal-fade">
+            <div class="stat-item">
+                <h4 class="counter" data-target="13.8">0</h4>
+                <p>Млрд лет (Возраст Вселенной)</p>
+            </div>
+            <div class="stat-item">
+                <h4 class="counter" data-target="1.1">0</h4>
+                <p>Экзафлопс (Вычислительная мощь)</p>
+            </div>
+            <div class="stat-item">
+                <h4 class="counter" data-target="3.2">0</h4>
+                <p>Млрд пар нуклеотидов в ДНК</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="pillars">
+        <div class="pillar-grid">
+
+            <div class="pillar-row pillar-s" id="science">
+                <div class="pillar-bg-letter" style="color: var(--science);">S</div>
+                <div>
+                    <h2 class="section-num mono" style="color: var(--science);">[01] THE OBSERVATION</h2>
+                    <h3 style="font-size: 4rem; margin-bottom: 1rem;">Science</h3>
+                    <p style="color: var(--text-muted);">Систематическое построение и организация знаний в форме проверяемых объяснений и предсказаний о Вселенной.</p>
+                </div>
+                <div class="pillar-content">
+                    <div class="data-list">
+                        <div class="data-item">
+                            <h5>Квантовая физика</h5>
+                            <p>Изучение материи на субатомном уровне. Стандартная модель описывает 17 фундаментальных частиц, включая бозон Хиггса (масса 125 ГэВ/c²), открытый в ЦЕРН в 2012 году.</p>
+                        </div>
+                        <div class="data-item">
+                            <h5>Астрофизика</h5>
+                            <p>Телескоп Джеймса Уэбба (JWST) работает в точке Лагранжа L2 (1.5 млн км от Земли), собирая инфракрасное излучение древнейших галактик возрастом более 13.5 млрд лет.</p>
+                        </div>
+                        <div class="data-item">
+                            <h5>Синтетическая биология</h5>
+                            <p>Метод редактирования генома CRISPR-Cas9 позволяет целенаправленно изменять ДНК. Технология базируется на иммунной системе бактерий и направляющей РНК (sgRNA).</p>
+                        </div>
+                        <div class="data-item">
+                            <h5>Термодинамика</h5>
+                            <p>Второе начало термодинамики гласит, что энтропия изолированной системы никогда не уменьшается ($ΔS ≥ 0$), что определяет направление стрелы времени.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pillar-row pillar-t" id="tech">
+                <div class="pillar-bg-letter" style="color: var(--tech);">T</div>
+                <div>
+                    <h2 class="section-num mono" style="color: var(--tech);">[02] THE APPLICATION</h2>
+                    <h3 style="font-size: 4rem; margin-bottom: 1rem;">Technology</h3>
+                    <p style="color: var(--text-muted);">Совокупность методов, процессов и устройств, используемых для достижения целей, таких как научные исследования или создание продуктов.</p>
+                </div>
+                <div class="pillar-content">
+                    <div class="data-list">
+                        <div class="data-item">
+                            <h5>Artificial Intelligence (ИИ)</h5>
+                            <p>Архитектура Transformer произвела революцию в NLP. В основе лежит механизм самовнимания (Self-Attention), позволяющий модели обрабатывать контекст целых абзацев параллельно.</p>
+                        </div>
+                        <div class="data-item">
+                            <h5>Квантовые вычисления</h5>
+                            <p>Вместо битов используются кубиты (суперпозиция состояний 0 и 1). Алгоритм Шора способен факторизовать большие числа за полиномиальное время, угрожая шифрованию RSA.</p>
+                        </div>
+                        <div class="data-item">
+                            <h5>Exascale Supercomputing</h5>
+                            <p>Суперкомпьютер Frontier первым преодолел барьер в 1 Экзафлопс (10¹⁸ операций с плавающей запятой в секунду), потребляя при этом 21 Мегаватт энергии.</p>
+                        </div>
+                        <div class="data-item">
+                            <h5>Blockchain & Web3</h5>
+                            <p>Алгоритмы консенсуса (PoS, PoW) и криптографические хеш-функции (SHA-256) обеспечивают неизменяемость децентрализованных реестров без участия доверенного центра.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pillar-row pillar-e" id="eng">
+                <div class="pillar-bg-letter" style="color: var(--eng);">E</div>
+                <div>
+                    <h2 class="section-num mono" style="color: var(--eng);">[03] THE CONSTRUCTION</h2>
+                    <h3 style="font-size: 4rem; margin-bottom: 1rem;">Engineering</h3>
+                    <p style="color: var(--text-muted);">Использование научных и математических принципов для проектирования и создания машин, структур и систем.</p>
+                </div>
+                <div class="pillar-content">
+                    <div class="data-list">
+                        <div class="data-item">
+                            <h5>Аэрокосмическая инженерия</h5>
+                            <p>Многоразовые ракеты (например, Falcon 9) используют сверхзвуковую ретропропульсию и решетчатые рули для вертикальной посадки, снижая стоимость вывода груза на НОО в 10 раз.</p>
+                        </div>
+                        <div class="data-item">
+                            <h5>Ядерный синтез (Токамак)</h5>
+                            <p>Проект ITER во Франции строит крупнейший термоядерный реактор. Цель: удержание плазмы при 150 млн °C магнитным полем (Q=10, получение 500 МВт энергии из 50 МВт затраченной).</p>
+                        </div>
+                        <div class="data-item">
+                            <h5>Материаловедение</h5>
+                            <p>Графен — двумерный кристалл углерода толщиной в 1 атом. Он в 200 раз прочнее стали, обладает рекордной тепло- и электропроводностью (подвижность электронов > 15 000 см²/(В·с)).</p>
+                        </div>
+                        <div class="data-item">
+                            <h5>Робототехника (Кинематика)</h5>
+                            <p>Решение задач обратной кинематики позволяет многосуставным роботам (как у Boston Dynamics) вычислять углы поворота сервоприводов для точного позиционирования манипулятора в 3D-пространстве.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pillar-row pillar-m" id="math">
+                <div class="pillar-bg-letter" style="color: var(--math);">M</div>
+                <div>
+                    <h2 class="section-num mono" style="color: var(--math);">[04] THE LANGUAGE</h2>
+                    <h3 style="font-size: 4rem; margin-bottom: 1rem;">Mathematics</h3>
+                    <p style="color: var(--text-muted);">Абстрактная наука о числах, количестве, структуре, пространстве и изменениях. Фундаментальный язык Вселенной.</p>
+                </div>
+                <div class="pillar-content">
+                    <div class="data-list">
+                        <div class="data-item">
+                            <h5>Уравнения Навье — Стокса</h5>
+                            <p>Описывают движение вязких жидкостей и газов. Применяются в аэродинамике самолетов и прогнозе погоды. Вопрос о существовании их гладких решений — одна из Задач тысячелетия.</p>
+                            <div class="formula mt-2">ρ(∂v/∂t + v·∇v) = -∇p + μ∇²v + f</div>
+                        </div>
+                        <div class="data-item">
+                            <h5>Криптография (Эллиптические кривые)</h5>
+                            <p>ECC обеспечивает высочайший уровень безопасности при меньших длинах ключей. Базируется на алгебраической структуре эллиптических кривых над конечными полями (например, secp256k1 в Bitcoin).</p>
+                        </div>
+                        <div class="data-item">
+                            <h5>Теория графов и Топология</h5>
+                            <p>Основа для алгоритмов маршрутизации в интернете (Dijkstra, A*), логистики и анализа социальных сетей. Изучает свойства пространств, сохраняющиеся при непрерывных деформациях.</p>
+                        </div>
+                        <div class="data-item">
+                            <h5>Гипотеза Римана</h5>
+                            <p>Связана с распределением простых чисел. Утверждает, что все нетривиальные нули дзета-функции Римана лежат на критической прямой с вещественной частью Re(s) = 1/2.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section>
+        <div class="section-header text-center" style="text-align: center;">
+            <h2 class="section-num mono">[ THE CONVERGENCE ]</h2>
+            <h3 class="section-title">Междисциплинарный Синтез</h3>
+            <p style="color: var(--text-muted); max-width: 600px; margin: 1rem auto;">Современные прорывы происходят исключительно на стыке четырех дисциплин.</p>
+        </div>
+
+        <div class="matrix-grid">
+            <div class="matrix-card gs-reveal">
+                <div class="matrix-tags">
+                    <span class="mtag s">S</span><span class="mtag t">T</span><span class="mtag m">M</span>
+                </div>
+                <h4 style="font-size: 1.5rem; margin-bottom: 1rem;">Биоинформатика</h4>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">
+                    Использование алгоритмов машинного обучения (T) и статистики (M) для анализа огромных массивов геномных данных (S). Это позволило системе AlphaFold (DeepMind) предсказать 3D-структуру более 200 миллионов белков, решив биологическую задачу 50-летней давности.
+                </p>
+            </div>
+            <div class="matrix-card gs-reveal">
+                <div class="matrix-tags">
+                    <span class="mtag s">S</span><span class="mtag e">E</span><span class="mtag t">T</span>
+                </div>
+                <h4 style="font-size: 1.5rem; margin-bottom: 1rem;">Нейроинтерфейсы (BCI)</h4>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">
+                    Создание устройств (E), связывающих мозг человека (S) с компьютерами (T). Технологии, такие как Neuralink, используют ультратонкие гибкие полимерные нити с электродами для считывания спайков нейронов и их декодирования в реальном времени.
+                </p>
+            </div>
+            <div class="matrix-card gs-reveal">
+                <div class="matrix-tags">
+                    <span class="mtag e">E</span><span class="mtag t">T</span><span class="mtag m">M</span>
+                </div>
+                <h4 style="font-size: 1.5rem; margin-bottom: 1rem;">Автономная навигация</h4>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">
+                    Беспилотные авто используют LiDAR'ы и радары (E), данные которых обрабатываются свёрточными нейросетями (T), опирающимися на вероятностную робототехнику и фильтры Калмана (M) для локализации и построения карты (SLAM).
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="vault">
+        <div class="section-header text-center" style="text-align: center;">
+            <h2 class="section-num mono">[ DATA VAULT ]</h2>
+            <h3 class="section-title">Расширенная База Знаний</h3>
+        </div>
+
+        <div class="vault-container">
+            <div class="vault-item gs-reveal">
+                <div class="vault-header">
+                    <span>Как работает алгоритм RSA в криптографии?</span>
+                    <span class="mono" style="color: var(--science);">+</span>
+                </div>
+                <div class="vault-content">
+                    <p>RSA — криптографический алгоритм с открытым ключом, основанный на вычислительной сложности задачи факторизации больших целых чисел (разложения на простые множители).</p>
+                    <p style="margin-top: 10px;"><b>Математическая основа:</b></p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Выбираются два больших простых числа $p$ и $q$.</li>
+                        <li>Вычисляется их произведение $n = p \cdot q$ (модуль).</li>
+                        <li>Вычисляется функция Эйлера $φ(n) = (p-1)(q-1)$.</li>
+                        <li>Выбирается открытая экспонента $e$, взаимно простая с $φ(n)$.</li>
+                        <li>Вычисляется секретная экспонента $d$, такая что $d \cdot e \equiv 1 \pmod{φ(n)}$.</li>
+                    </ul>
+                    <div class="code-block">
+// Пример шифрования сообщения M:
+C = M^e mod n (Зашифрованный текст)
+
+// Расшифровка с использованием закрытого ключа (d):
+M = C^d mod n (Исходное сообщение)
+                    </div>
+                </div>
+            </div>
+
+            <div class="vault-item gs-reveal">
+                <div class="vault-header">
+                    <span>В чем суть механизма Attention в нейросетях?</span>
+                    <span class="mono" style="color: var(--tech);">+</span>
+                </div>
+                <div class="vault-content">
+                    <p>Механизм внимания (Attention) позволяет нейронной сети фокусироваться на наиболее важных частях входных данных при формировании каждого слова выходной последовательности, решая проблему потери контекста в длинных текстах.</p>
+                    <p style="margin-top: 10px;">В архитектуре Transformer используется "Scaled Dot-Product Attention". Математически это выражается через матрицы Запроса (Q), Ключа (K) и Значения (V).</p>
+                    <div class="code-block">
+Attention(Q, K, V) = softmax( (Q * K^T) / √d_k ) * V
+
+Где:
+Q (Query) - что мы ищем
+K (Key) - что у нас есть в словаре
+V (Value) - фактические значения
+d_k - размерность ключей (коэффициент масштабирования для стабильности градиентов)
+                    </div>
+                </div>
+            </div>
+
+            <div class="vault-item gs-reveal">
+                <div class="vault-header">
+                    <span>Что такое Предел Чандрасекара в Астрофизике?</span>
+                    <span class="mono" style="color: var(--eng);">+</span>
+                </div>
+                <div class="vault-content">
+                    <p>Предел Чандрасекара — это верхний предел массы, при котором звезда может существовать как белый карлик. Если масса ядра звезды превышает этот предел, давление вырожденного электронного газа не может противостоять гравитации.</p>
+                    <p style="margin-top: 10px;">Значение предела составляет приблизительно <b>1.44 массы Солнца</b> ($M_☉$).</p>
+                    <p style="margin-top: 10px;">Если белый карлик в двойной системе аккрецирует массу компаньона и превышает предел Чандрасекара, происходит гравитационный коллапс, завершающийся термоядерным взрывом — вспышкой сверхновой типа Ia. Это явление используется астрономами как "стандартная свеча" для измерения расстояний во Вселенной и привело к открытию ускоряющегося расширения Вселенной (темной энергии).</p>
+                </div>
+            </div>
+            
+            <div class="vault-item gs-reveal">
+                <div class="vault-header">
+                    <span>Что такое Квантовая запутанность?</span>
+                    <span class="mono" style="color: var(--math);">+</span>
+                </div>
+                <div class="vault-content">
+                    <p>Квантовая запутанность — физическое явление, при котором квантовые состояния двух или более объектов оказываются взаимозависимыми. Такое состояние нельзя описать как независимые состояния каждого объекта по отдельности.</p>
+                    <p style="margin-top: 10px;">Если мы измерим спин одной из запутанных частиц и получим "вверх", спин другой частицы мгновенно станет "вниз" при измерении на той же оси, даже если они находятся на противоположных концах галактики. Альберт Эйнштейн называл это "жутким дальнодействием" (spooky action at a distance), так как это, казалось, нарушает предел скорости света.</p>
+                    <p style="margin-top: 10px;">Однако это не позволяет передавать информацию быстрее света (Теорема о запрете клонирования), но лежит в основе <b>квантовой телепортации</b> и квантовой криптографии.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+<a href="index.html" class="btn-return">Вернуться</a>
+    <footer>
+        <div class="logo" style="font-size: 1.2rem;">STEM<span>_NEXUS</span></div>
+        <p class="mono" style="font-size: 0.8rem; color: var(--text-muted);">SYSTEM LOG: KNOWLEDGE TRANSFER COMPLETE // 2026</p>
+    </footer>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        window.addEventListener('load', () => {
+            
+            // --- HERO ANIMATIONS ---
+            const tl = gsap.timeline();
+            tl.from(".hero-badge", { y: -20, opacity: 0, duration: 0.8, ease: "power3.out" })
+              .from(".reveal-text", { y: 50, opacity: 0, duration: 1.2, ease: "expo.out" }, "-=0.4")
+              .from(".reveal-fade", { y: 30, opacity: 0, duration: 1, stagger: 0.2, ease: "power2.out" }, "-=0.8");
+
+            // --- COUNTER ANIMATIONS ---
+            gsap.utils.toArray('.counter').forEach(counter => {
+                const target = parseFloat(counter.getAttribute('data-target'));
+                gsap.to(counter, {
+                    scrollTrigger: { trigger: counter, start: "top 85%" },
+                    innerText: target,
+                    duration: 2.5,
+                    snap: { innerText: 0.1 },
+                    ease: "power2.out",
+                    onUpdate: function() {
+                        counter.innerHTML = parseFloat(this.targets()[0].innerText).toFixed(1);
+                    }
+                });
+            });
+
+            // --- 3D PILLAR ROW ANIMATIONS ---
+            gsap.utils.toArray('.pillar-row').forEach(row => {
+                gsap.from(row, {
+                    scrollTrigger: {
+                        trigger: row,
+                        start: "top 85%",
+                        toggleActions: "play none none reverse"
+                    },
+                    y: 100,
+                    opacity: 0,
+                    rotationX: 10,
+                    transformPerspective: 1000,
+                    duration: 1.2,
+                    ease: "power3.out"
+                });
+            });
+
+            // --- GENERAL STAGGER REVEAL ---
+            gsap.utils.toArray('.gs-reveal').forEach(elem => {
+                gsap.from(elem, {
+                    scrollTrigger: {
+                        trigger: elem,
+                        start: "top 85%"
+                    },
+                    y: 40,
+                    opacity: 0,
+                    duration: 0.8,
+                    ease: "power2.out"
+                });
+            });
+
+            // --- PARALLAX BACKGROUND GRID ---
+            gsap.to("#gridBg", {
+                scrollTrigger: {
+                    trigger: "body",
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: 1
+                },
+                y: 300
+            });
+
+            // --- VAULT ACCORDION LOGIC ---
+            document.querySelectorAll('.vault-header').forEach(header => {
+                header.addEventListener('click', () => {
+                    const parent = header.parentElement;
+                    
+                    // Close all others
+                    document.querySelectorAll('.vault-item').forEach(item => {
+                        if (item !== parent) {
+                            item.classList.remove('active');
+                            item.querySelector('.mono').innerText = '+';
+                        }
+                    });
+
+                    // Toggle current
+                    parent.classList.toggle('active');
+                    const icon = header.querySelector('.mono');
+                    icon.innerText = parent.classList.contains('active') ? '-' : '+';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

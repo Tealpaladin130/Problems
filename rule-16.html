@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JUSTICE_OS | SDG 16 Transparency Protocol</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <style>
+        :root {
+            --bg-base: #030712; /* Глубокий темно-синий/черный */
+            --sdg16-blue: #00689D; /* Официальный цвет ЦУР 16 */
+            --neon-blue: #3b82f6;
+            --gold-law: #d4af37; /* Золото правосудия */
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass-bg: rgba(15, 23, 42, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        /* --- SPOTLIGHT EFFECT (ИНТЕРАКТИВНАЯ ПРОЗРАЧНОСТЬ) --- */
+        .spotlight-wrapper {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none; z-index: 9999;
+            background: radial-gradient(circle 600px at var(--x, 50vw) var(--y, 50vh), rgba(59, 130, 246, 0.08), transparent 80%);
+        }
+
+        .bg-grid {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -2;
+            mask-image: radial-gradient(circle 400px at var(--x, 50vw) var(--y, 50vh), black, transparent);
+            -webkit-mask-image: radial-gradient(circle 400px at var(--x, 50vw) var(--y, 50vh), black, transparent);
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed; top: 0; width: 100%; height: 80px;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 5%; z-index: 1000;
+            background: rgba(3, 7, 18, 0.8); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+        
+        .logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; letter-spacing: 1px; color: var(--gold-law); }
+        .logo span { font-family: 'JetBrains Mono', monospace; font-size: 1rem; color: var(--neon-blue); font-weight: 400; }
+        
+        .nav-links { display: flex; gap: 2.5rem; }
+        .nav-links a {
+            color: var(--text-muted); text-decoration: none; font-size: 0.8rem;
+            text-transform: uppercase; letter-spacing: 2px; transition: 0.3s;
+        }
+        .nav-links a:hover { color: var(--text-main); text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            min-height: 100vh; display: flex; flex-direction: column;
+            justify-content: center; padding: 0 10%; position: relative;
+        }
+
+        .sdg-badge {
+            display: inline-flex; align-items: center; gap: 15px;
+            padding: 10px 20px; background: rgba(0, 104, 157, 0.1);
+            border: 1px solid var(--sdg16-blue); border-radius: 4px;
+            margin-bottom: 2rem; width: fit-content;
+        }
+        .sdg-num { font-size: 1.5rem; font-weight: 700; color: var(--sdg16-blue); }
+        .sdg-text { font-size: 0.75rem; color: var(--neon-blue); letter-spacing: 1px; }
+
+        .hero-title {
+            font-size: clamp(3rem, 7vw, 6rem); line-height: 1.1;
+            margin-bottom: 1.5rem; color: var(--text-main);
+        }
+        .hero-title i { color: var(--gold-law); }
+
+        .hero-stats {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem; margin-top: 4rem; border-top: 1px solid var(--glass-border);
+            padding-top: 3rem;
+        }
+
+        .stat-card {
+            padding: 2rem; background: var(--glass-bg); backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border); border-left: 2px solid var(--sdg16-blue);
+            transition: 0.4s;
+        }
+        .stat-card:hover { transform: translateY(-5px); border-left-color: var(--gold-law); background: rgba(30, 41, 59, 0.6); }
+        
+        .stat-val { font-family: 'Playfair Display', serif; font-size: 3rem; color: var(--gold-law); line-height: 1; margin-bottom: 10px; }
+        .stat-label { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
+
+        /* --- SECTIONS BASE --- */
+        section { padding: 120px 10%; position: relative; }
+        .sec-header { margin-bottom: 4rem; max-width: 800px; }
+        .sec-tag { font-family: 'JetBrains Mono'; font-size: 0.8rem; color: var(--neon-blue); margin-bottom: 1rem; display: block; }
+        .sec-title { font-size: 3.5rem; margin-bottom: 1.5rem; line-height: 1.2; }
+        .sec-desc { font-size: 1.1rem; color: var(--text-muted); }
+
+        /* --- THREE PILLARS (PEACE, JUSTICE, INSTITUTIONS) --- */
+        .pillars-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem;
+        }
+
+        .pillar {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.8) 0%, rgba(3, 7, 18, 0.4) 100%);
+            border: 1px solid var(--glass-border); padding: 3rem 2rem;
+            position: relative; overflow: hidden;
+        }
+        .pillar::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold-law), transparent);
+            opacity: 0.5;
+        }
+        
+        .pillar-icon { font-size: 2.5rem; margin-bottom: 1.5rem; display: block; }
+        .pillar h3 { font-size: 1.8rem; margin-bottom: 1rem; color: var(--text-main); }
+        .pillar p { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 2rem; }
+
+        .tech-list { list-style: none; border-top: 1px solid var(--glass-border); padding-top: 1.5rem; }
+        .tech-list li { font-family: 'JetBrains Mono'; font-size: 0.75rem; color: var(--neon-blue); margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+        .tech-list li::before { content: '>'; color: var(--gold-law); }
+
+        /* --- INTERACTIVE TRANSPARENCY LEDGER --- */
+        .ledger-container {
+            width: 100%; background: #02040a; border: 1px solid var(--glass-border);
+            border-radius: 8px; padding: 2rem; margin-top: 4rem;
+            box-shadow: inset 0 0 50px rgba(0, 104, 157, 0.05);
+        }
+
+        .ledger-header {
+            display: flex; justify-content: space-between; border-bottom: 1px solid #1e293b;
+            padding-bottom: 1rem; margin-bottom: 1rem; color: var(--text-muted); font-size: 0.8rem;
+        }
+
+        .ledger-row {
+            display: grid; grid-template-columns: 1fr 2fr 1fr 1fr; gap: 1rem;
+            padding: 1rem 0; border-bottom: 1px dashed #1e293b;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
+            transition: 0.3s;
+        }
+        .ledger-row:hover { background: rgba(59, 130, 246, 0.05); padding-left: 10px; color: var(--neon-blue); }
+        .ledger-row:last-child { border-bottom: none; }
+        
+        .hash { color: var(--gold-law); opacity: 0.8; }
+        .status { padding: 2px 8px; background: rgba(16, 185, 129, 0.1); color: #10b981; border-radius: 12px; font-size: 0.7rem; text-align: center; }
+
+        /* --- DEEP DIVE VAULT (TARGETS) --- */
+        .vault-grid {
+            display: grid; grid-template-columns: 1fr; gap: 2rem;
+        }
+
+        .vault-card {
+            display: grid; grid-template-columns: 150px 1fr; gap: 2rem;
+            background: var(--glass-bg); border: 1px solid var(--glass-border);
+            padding: 3rem; transition: 0.4s;
+        }
+        .vault-card:hover { border-color: var(--neon-blue); box-shadow: 0 10px 30px rgba(0, 104, 157, 0.1); }
+
+        .target-num { font-family: 'Playfair Display', serif; font-size: 4rem; color: var(--glass-border); line-height: 1; }
+        .vault-card:hover .target-num { color: var(--sdg16-blue); }
+
+        .vault-content h4 { font-size: 1.8rem; margin-bottom: 1rem; }
+        .vault-content p { color: var(--text-muted); margin-bottom: 1.5rem; font-size: 1rem; }
+        
+        .tech-solution {
+            background: rgba(0, 0, 0, 0.3); padding: 1.5rem; border-left: 2px solid var(--gold-law);
+            font-size: 0.9rem;
+        }
+        .tech-solution span { display: block; font-family: 'JetBrains Mono'; color: var(--gold-law); margin-bottom: 5px; font-size: 0.75rem; }
+
+        /* --- FOOTER --- */
+        footer {
+            padding: 60px 10%; background: #010205; border-top: 1px solid var(--glass-border);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        @media (max-width: 1024px) {
+            .pillars-grid { grid-template-columns: 1fr; }
+            .vault-card { grid-template-columns: 1fr; padding: 2rem; }
+            .target-num { font-size: 3rem; margin-bottom: 1rem; }
+        }
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.5rem; }
+            .nav-links { display: none; }
+            .ledger-row { grid-template-columns: 1fr 1fr; }
+            .ledger-row div:nth-child(2), .ledger-row div:nth-child(4) { display: none; } /* Hide some columns on mobile */
+        }
+        .btn-return {
+    /* Настройка кнопки как блочного элемента, чтобы работали отступы */
+    display: inline-block;
+    
+    /* Отступы от других объектов (сверху/снизу 40px, по бокам 20px) */
+    margin: 40px 20px; 
+    
+    /* Внутренние отступы для текста */
+    padding: 14px 36px;
+    
+    /* Очень светлый голубой фон */
+    background-color: #dbeafe; 
+    
+    /* Цвет текста (сделал темно-синим для читаемости на светлом фоне) */
+    color: #1e3a8a; 
+    
+    text-decoration: none;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    border-radius: 30px; /* Закругленные края */
+    
+    /* Та самая размытая тень цвета фона (X, Y, размытие, цвет) */
+    box-shadow: 0 12px 25px rgba(219, 234, 254, 0.9); 
+    
+    /* Плавная анимация при наведении */
+    transition: all 0.3s ease; 
+    left: 35%;
+}
+
+/* Эффект при наведении курсора */
+.btn-return:hover {
+    transform: translateY(-4px); /* Слегка "взлетает" вверх */
+    box-shadow: 0 16px 35px rgba(219, 234, 254, 1); /* Тень становится шире и ярче */
+}
+    </style>
+</head>
+<body>
+
+    <div class="spotlight-wrapper" id="spotlight"></div>
+    <div class="bg-grid" id="bg-grid"></div>
+
+    <nav>
+        <div class="logo">JUSTICE<span>_OS</span></div>
+        <div class="nav-links mono">
+            <a href="#pillars">The_Pillars</a>
+            <a href="#ledger">Transparency_Ledger</a>
+            <a href="#targets">UN_Targets</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="sdg-badge gs-fade">
+            <span class="sdg-num">16</span>
+            <div style="border-left: 1px solid var(--sdg16-blue); padding-left: 15px;">
+                <span class="sdg-text mono">// UN SUSTAINABLE DEVELOPMENT GOAL</span><br>
+                <span style="font-size: 0.85rem; font-weight: 500;">Peace, Justice and Strong Institutions</span>
+            </div>
+        </div>
+        
+        <h1 class="hero-title gs-fade">
+            Прозрачность.<br>
+            Правосудие. <i>Алгоритмы.</i>
+        </h1>
+        
+        <p class="sec-desc gs-fade" style="max-width: 700px;">
+            Интеграция STEM для содействия построению миролюбивых и открытых обществ. Обеспечение доступа к правосудию для всех и создание эффективных, подотчетных институтов на всех уровнях с помощью Data Science и GovTech.
+        </p>
+
+        <div class="hero-stats gs-fade">
+            <div class="stat-card">
+                <div class="stat-val counter" data-target="5.1">0</div>
+                <div class="stat-label">Млрд человек не имеют полноценного доступа к правосудию (Justice Gap).</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-val"><span class="counter" data-target="2.6">0</span>T$</div>
+                <div class="stat-label">Ежегодная стоимость коррупции для мировой экономики (WEF).</div>
+            </div>
+            <div class="stat-card" style="border-left-color: var(--neon-blue);">
+                <div class="stat-val counter" data-target="100">0</div>
+                <div class="stat-label">% Неизменяемость данных при использовании систем распределенного реестра (DLT).</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="pillars">
+        <div class="sec-header gs-up">
+            <span class="sec-tag">ARCHITECTURAL COMPONENTS</span>
+            <h2 class="sec-title">Три столпа устойчивого общества</h2>
+            <p class="sec-desc">Технологический подход к реализации ключевых направлений ЦУР 16.</p>
+        </div>
+
+        <div class="pillars-grid">
+            <div class="pillar gs-up">
+                <span class="pillar-icon">🕊️</span>
+                <h3>Мир и Безопасность</h3>
+                <p>Снижение всех форм насилия и смертности. Предотвращение конфликтов через анализ данных и прогнозирование.</p>
+                <ul class="tech-list">
+                    <li>Predictive Policing & Ethical AI</li>
+                    <li>OSINT (Анализ открытых источников)</li>
+                    <li>Спутниковый мониторинг беженцев</li>
+                </ul>
+            </div>
+            
+            <div class="pillar gs-up">
+                <span class="pillar-icon">⚖️</span>
+                <h3>Справедливость</h3>
+                <p>Обеспечение равного доступа к правосудию, защита фундаментальных свобод и устранение дискриминационных законов.</p>
+                <ul class="tech-list">
+                    <li>E-Courts (Электронные суды)</li>
+                    <li>NLP-чатботы для юр. помощи</li>
+                    <li>Алгоритмический поиск прецедентов</li>
+                </ul>
+            </div>
+
+            <div class="pillar gs-up">
+                <span class="pillar-icon">🏛️</span>
+                <h3>Сильные Институты</h3>
+                <p>Борьба с коррупцией, прозрачность бюджетов и обеспечение легальной идентификации для каждого гражданина.</p>
+                <ul class="tech-list">
+                    <li>GovTech & Open Data API</li>
+                    <li>Блокчейн в госзакупках</li>
+                    <li>Национальная Биометрия (e-ID)</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="ledger" style="background: rgba(15, 23, 42, 0.3);">
+        <div class="sec-header gs-up text-center" style="margin: 0 auto 3rem auto; text-align: center;">
+            <span class="sec-tag">LIVE DEMONSTRATION</span>
+            <h2 class="sec-title">Реестр Прозрачности (DLT)</h2>
+            <p class="sec-desc">Имитация государственного блокчейн-реестра (Distributed Ledger Technology). Исключает коррупцию за счет публичной верификации и невозможности изменения данных задним числом.</p>
+        </div>
+
+        <div class="ledger-container gs-up">
+            <div class="ledger-header mono">
+                <div>TX_HASH</div>
+                <div>SMART_CONTRACT_ACTION</div>
+                <div>TIMESTAMP</div>
+                <div style="text-align: right;">VERIFICATION</div>
+            </div>
+            
+            <div class="ledger-row">
+                <div class="hash">0x8f4a...b2c9</div>
+                <div>TENDER_AWARD: Municipal_Water_Filter</div>
+                <div>2026-02-26 14:32:01</div>
+                <div class="status">VERIFIED</div>
+            </div>
+            <div class="ledger-row">
+                <div class="hash">0x1a9c...77fe</div>
+                <div>BUDGET_ALLOC: Public_School_Fund</div>
+                <div>2026-02-26 11:15:44</div>
+                <div class="status">VERIFIED</div>
+            </div>
+            <div class="ledger-row">
+                <div class="hash">0x44d1...09a2</div>
+                <div>CIVIC_VOTE: Urban_Planning_Act_B</div>
+                <div>2026-02-25 18:40:12</div>
+                <div class="status">VERIFIED</div>
+            </div>
+            <div class="ledger-row">
+                <div class="hash">0x9e33...f55b</div>
+                <div>COURT_VERDICT: Case_#8842_Archive</div>
+                <div>2026-02-25 09:22:50</div>
+                <div class="status">IMMUTABLE</div>
+            </div>
+            <div class="ledger-row" style="opacity: 0.5;">
+                <div class="hash">0x...awaiting</div>
+                <div>[NEW_BLOCK_MINING_IN_PROGRESS]</div>
+                <div>Processing...</div>
+                <div>...</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="targets">
+        <div class="sec-header gs-up">
+            <span class="sec-tag">DEEP DIVE: TARGETS</span>
+            <h2 class="sec-title">Реализация задач ООН через STEM</h2>
+        </div>
+
+        <div class="vault-grid">
+            
+            <div class="vault-card gs-up">
+                <div class="target-num">16.4</div>
+                <div class="vault-content">
+                    <h4>Борьба с незаконными финансовыми потоками</h4>
+                    <p>К 2030 году значительно сократить незаконные финансовые потоки и потоки оружия, активизировать деятельность по возвращению похищенных активов и бороться со всеми формами организованной преступности.</p>
+                    <div class="tech-solution">
+                        <span>> ТЕХНОЛОГИЧЕСКОЕ РЕШЕНИЕ (AML & MACHINE LEARNING)</span>
+                        Банки и госорганы используют графовые нейронные сети (Graph Neural Networks) для отслеживания цепочек транзакций через офшоры. ИИ выявляет аномальные паттерны отмывания денег (Anti-Money Laundering) за миллисекунды, анализируя миллионы SWIFT-переводов, что невозможно сделать вручную.
+                    </div>
+                </div>
+            </div>
+
+            <div class="vault-card gs-up">
+                <div class="target-num">16.9</div>
+                <div class="vault-content">
+                    <h4>Легальная идентификация для всех</h4>
+                    <p>К 2030 году обеспечить наличие у всех людей законных удостоверений личности, включая свидетельства о рождении. Сегодня более 1 млрд человек юридически "не существуют", что лишает их прав на защиту, медицину и образование.</p>
+                    <div class="tech-solution">
+                        <span>> ТЕХНОЛОГИЧЕСКОЕ РЕШЕНИЕ (BIOMETRICS & E-ID)</span>
+                        Внедрение цифровых ID-систем (например, Aadhaar в Индии). Использование мобильных сканеров отпечатков пальцев и сетчатки глаза в удаленных регионах Африки и Азии с синхронизацией через защищенные облачные базы данных.
+                    </div>
+                </div>
+            </div>
+
+            <div class="vault-card gs-up">
+                <div class="target-num">16.10</div>
+                <div class="vault-content">
+                    <h4>Свободный доступ к информации</h4>
+                    <p>Обеспечить доступ общественности к информации и защитить основные свободы в соответствии с национальным законодательством и международными соглашениями.</p>
+                    <div class="tech-solution">
+                        <span>> ТЕХНОЛОГИЧЕСКОЕ РЕШЕНИЕ (OPEN GOV DATA & NLP)</span>
+                        Создание порталов Открытых Данных с использованием API. Применение методов обработки естественного языка (NLP) для перевода сложных юридических и бюрократических текстов на "человеческий" язык, делая законы понятными для людей без юридического образования.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <a href="index.html" class="btn-return">Вернуться</a>
+    </section>
+
+    <footer>
+        <div class="logo" style="font-size: 1.2rem;">JUSTICE<span>_OS</span></div>
+        <div class="mono" style="font-size: 0.75rem; color: var(--text-muted);">
+            TRANSPARENCY PROTOCOL INITIATED // SDG_16 COMPLIANT
+        </div>
+    </footer>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // --- DYNAMIC SPOTLIGHT EFFECT ---
+        const spotlight = document.getElementById('spotlight');
+        const bgGrid = document.getElementById('bg-grid');
+
+        window.addEventListener('mousemove', (e) => {
+            const x = e.clientX;
+            const y = e.clientY;
+            
+            // Update CSS variables for the radial gradients
+            spotlight.style.setProperty('--x', `${x}px`);
+            spotlight.style.setProperty('--y', `${y}px`);
+            
+            bgGrid.style.setProperty('--x', `${x}px`);
+            bgGrid.style.setProperty('--y', `${y}px`);
+        });
+
+        window.addEventListener('load', () => {
+            
+            // Hero Animations
+            gsap.from(".gs-fade", {
+                y: 40, opacity: 0, duration: 1.2, stagger: 0.2, ease: "power3.out", delay: 0.2
+            });
+
+            // Counters
+            gsap.utils.toArray('.counter').forEach(counter => {
+                const target = parseFloat(counter.getAttribute('data-target'));
+                const isDecimal = target % 1 !== 0;
+                
+                gsap.to(counter, {
+                    scrollTrigger: { trigger: counter, start: "top 90%" },
+                    innerText: target,
+                    duration: 2.5,
+                    snap: { innerText: isDecimal ? 0.1 : 1 },
+                    ease: "power2.out",
+                    onUpdate: function() {
+                        if(isDecimal) {
+                            counter.innerHTML = parseFloat(this.targets()[0].innerText).toFixed(1);
+                        }
+                    }
+                });
+            });
+
+            // Scroll Reveal Animations
+            gsap.utils.toArray('.gs-up').forEach(elem => {
+                gsap.from(elem, {
+                    scrollTrigger: {
+                        trigger: elem,
+                        start: "top 85%"
+                    },
+                    y: 60,
+                    opacity: 0,
+                    duration: 0.8,
+                    ease: "power2.out"
+                });
+            });
+
+            // Ledger Rows Stagger Animation
+            gsap.from(".ledger-row", {
+                scrollTrigger: {
+                    trigger: ".ledger-container",
+                    start: "top 80%"
+                },
+                x: -30,
+                opacity: 0,
+                duration: 0.5,
+                stagger: 0.15,
+                ease: "power2.out"
+            });
+        });
+    </script>
+</body>
+</html>

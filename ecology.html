@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECO_SYMBIOSIS | Advanced Urban Ecology</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <style>
+        :root {
+            --bg-deep: #020604;
+            --surface: #06120b;
+            --eco-neon: #00ff66; /* Solarpunk Green */
+            --water-cyan: #00f0ff;
+            --solar-gold: #ffd700;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --glass-bg: rgba(6, 18, 11, 0.6);
+            --border-glow: rgba(0, 255, 102, 0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+        
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.7;
+        }
+
+        h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; text-transform: uppercase; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        /* --- CUSTOM ECO CURSOR --- */
+        .cursor-dot {
+            width: 8px; height: 8px; background: var(--eco-neon);
+            position: fixed; border-radius: 50%; pointer-events: none;
+            z-index: 9999; transform: translate(-50%, -50%);
+            box-shadow: 0 0 10px var(--eco-neon);
+        }
+        .cursor-ring {
+            width: 40px; height: 40px; border: 1px solid var(--eco-neon);
+            position: fixed; border-radius: 50%; pointer-events: none;
+            z-index: 9998; transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, background 0.3s, border-color 0.3s;
+        }
+
+        /* --- BACKGROUND ELEMENTS --- */
+        .topo-grid {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 255, 102, 0.05), transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(0, 240, 255, 0.04), transparent 40%);
+            z-index: -2; pointer-events: none;
+        }
+        
+        /* Имитация органических линий (SVG background) */
+        .organic-lines {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" opacity="0.03"><path d="M0,50 Q25,0 50,50 T100,50" fill="none" stroke="%2300ff66" stroke-width="1"/></svg>');
+            z-index: -1; pointer-events: none;
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed; top: 0; width: 100%; height: 75px;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 5%; z-index: 1000;
+            background: rgba(2, 6, 4, 0.8); backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--border-glow);
+        }
+        
+        .logo { font-size: 1.4rem; font-weight: 900; letter-spacing: 1px; color: var(--text-main); }
+        .logo span { color: var(--eco-neon); }
+        
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a {
+            color: var(--text-muted); text-decoration: none; font-size: 0.75rem;
+            letter-spacing: 1px; transition: 0.3s; position: relative;
+        }
+        .nav-links a:hover { color: var(--eco-neon); }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -5px; left: 0;
+            width: 0%; height: 2px; background: var(--eco-neon); transition: 0.3s;
+        }
+        .nav-links a:hover::after { width: 100%; }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 100vh; display: flex; flex-direction: column;
+            justify-content: center; padding: 0 10%; position: relative;
+        }
+
+        .system-status {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 8px 16px; background: rgba(0, 255, 102, 0.05);
+            border: 1px solid var(--border-glow); border-radius: 20px;
+            margin-bottom: 2rem; width: fit-content;
+        }
+        .pulse-dot { width: 8px; height: 8px; background: var(--eco-neon); border-radius: 50%; box-shadow: 0 0 10px var(--eco-neon); animation: breathe 3s infinite ease-in-out; }
+        @keyframes breathe { 0%, 100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.5); opacity: 1; } }
+
+        .hero-title {
+            font-size: clamp(3.5rem, 7vw, 6.5rem); line-height: 1.05;
+            margin-bottom: 1.5rem; letter-spacing: -1px; text-transform: none;
+        }
+        
+        .decode-text { color: var(--text-main); }
+        .highlight { color: var(--eco-neon); }
+
+        .data-metrics {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem; margin-top: 4rem; border-top: 1px solid var(--border-glow);
+            padding-top: 2rem;
+        }
+
+        .metric-card p { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 5px; text-transform: uppercase; }
+        .metric-card h4 { font-size: 2.5rem; color: var(--text-main); }
+        .metric-card span { font-size: 0.8rem; color: var(--eco-neon); font-family: 'JetBrains Mono'; }
+
+        /* --- SECTIONS BASE --- */
+        section { padding: 120px 10%; position: relative; }
+        .sec-label { font-size: 0.8rem; color: var(--water-cyan); margin-bottom: 1rem; display: block; letter-spacing: 2px; }
+        .sec-title { font-size: 3rem; margin-bottom: 2rem; letter-spacing: -1px; }
+
+        /* --- METABOLISM & CIRCULAR ECONOMY --- */
+        .metabolism-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+            align-items: center;
+        }
+
+        .info-glass {
+            background: var(--glass-bg); backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glow); padding: 3rem;
+            border-radius: 24px; position: relative; overflow: hidden;
+        }
+        
+        .info-glass::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .flow-diagram {
+            display: flex; flex-direction: column; gap: 1.5rem;
+        }
+        
+        .flow-step {
+            padding: 1.5rem; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 12px; border-left: 3px solid var(--eco-neon);
+            transition: 0.3s;
+        }
+        .flow-step:hover { transform: translateX(10px); background: rgba(0, 255, 102, 0.05); border-color: var(--eco-neon); }
+        .flow-step h4 { font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--eco-neon); }
+        .flow-step p { font-size: 0.9rem; color: var(--text-muted); }
+
+        /* --- SPONGE CITIES & WATER --- */
+        .tech-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem; margin-top: 3rem;
+        }
+
+        .tech-card {
+            background: var(--surface); padding: 2.5rem; border-radius: 16px;
+            border: 1px solid var(--border-glow); transition: 0.4s ease;
+            position: relative;
+        }
+        .tech-card:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(0, 255, 102, 0.1); }
+        
+        .tc-icon { font-size: 2rem; color: var(--water-cyan); margin-bottom: 1.5rem; display: block; }
+        .tech-card h3 { font-size: 1.5rem; margin-bottom: 1rem; }
+        .tech-card p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+
+        .spec-box {
+            background: rgba(0, 240, 255, 0.05); padding: 1rem; border-radius: 8px;
+            font-family: 'JetBrains Mono'; font-size: 0.75rem; color: var(--water-cyan);
+            border-left: 2px solid var(--water-cyan);
+        }
+
+        /* --- ENERGY & SMART GRID --- */
+        .energy-section {
+            background: linear-gradient(180deg, var(--bg-deep) 0%, #04120a 100%);
+            border-top: 1px solid var(--border-glow); border-bottom: 1px solid var(--border-glow);
+        }
+
+        .energy-stats {
+            display: flex; flex-wrap: wrap; gap: 2rem; margin-top: 2rem;
+        }
+        
+        .e-stat {
+            flex: 1; min-width: 200px; padding: 2rem; background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255, 215, 0, 0.2); border-radius: 12px;
+            text-align: center;
+        }
+        .e-stat h4 { font-size: 3rem; color: var(--solar-gold); margin-bottom: 0.5rem; }
+        .e-stat span { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; }
+
+        /* --- DATA VAULT (FAQ/GLOSSARY) --- */
+        .db-container {
+            max-width: 900px; margin: 0 auto;
+            border: 1px solid var(--border-glow); background: var(--surface);
+            border-radius: 16px; overflow: hidden;
+        }
+
+        .db-row { border-bottom: 1px solid var(--border-glow); }
+        .db-row:last-child { border-bottom: none; }
+
+        .db-query {
+            padding: 1.5rem 2rem; cursor: none; display: flex; align-items: center; justify-content: space-between;
+            font-size: 1.1rem; font-weight: 600; color: var(--text-main);
+            background: rgba(255,255,255,0.01); transition: 0.3s;
+        }
+        .db-query:hover { background: rgba(0, 255, 102, 0.05); color: var(--eco-neon); }
+        
+        .db-response {
+            max-height: 0; overflow: hidden; padding: 0 2rem;
+            transition: max-height 0.5s cubic-bezier(0.16, 1, 0.3, 1), padding 0.5s;
+            color: var(--text-muted); font-size: 0.95rem;
+        }
+        .db-row.active .db-response { max-height: 800px; padding: 0 2rem 2rem 2rem; }
+        
+        .formula {
+            display: block; padding: 1rem; background: rgba(0,0,0,0.5); border-radius: 6px;
+            font-family: 'JetBrains Mono'; color: var(--solar-gold); margin: 1rem 0;
+            border: 1px solid rgba(255,215,0,0.2);
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            padding: 50px 10%; background: #010302; border-top: 1px solid var(--eco-neon);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        @media (max-width: 1024px) {
+            .metabolism-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .hero-title { font-size: 3rem; }
+            .nav-links { display: none; }
+            .energy-stats { flex-direction: column; }
+        }
+        .btn-return {
+    /* Настройка кнопки как блочного элемента, чтобы работали отступы */
+    display: inline-block;
+    
+    /* Отступы от других объектов (сверху/снизу 40px, по бокам 20px) */
+    margin: 40px 20px; 
+    
+    /* Внутренние отступы для текста */
+    padding: 14px 36px;
+    
+    /* Очень светлый голубой фон */
+    background-color: #dbeafe; 
+    
+    /* Цвет текста (сделал темно-синим для читаемости на светлом фоне) */
+    color: #1e3a8a; 
+    
+    text-decoration: none;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    border-radius: 30px; /* Закругленные края */
+    
+    /* Та самая размытая тень цвета фона (X, Y, размытие, цвет) */
+    box-shadow: 0 12px 25px rgba(219, 234, 254, 0.9); 
+    
+    /* Плавная анимация при наведении */
+    transition: all 0.3s ease; 
+    left: 35%;
+}
+
+/* Эффект при наведении курсора */
+.btn-return:hover {
+    transform: translateY(-4px); /* Слегка "взлетает" вверх */
+    box-shadow: 0 16px 35px rgba(219, 234, 254, 1); /* Тень становится шире и ярче */
+}
+    </style>
+</head>
+<body>
+
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-ring" id="cursor-ring"></div>
+
+    <div class="topo-grid"></div>
+    <div class="organic-lines"></div>
+
+    <nav>
+        <div class="logo">ECO<span>_SYMBIOSIS</span></div>
+        <div class="nav-links mono">
+            <a href="#metabolism">METABOLISM</a>
+            <a href="#water">BLUE-GREEN INFRA</a>
+            <a href="#energy">SMART_GRID</a>
+            <a href="#intel">DATA_VAULT</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="system-status mono gs-fade">
+            <div class="pulse-dot"></div>
+            GLOBAL CLIMATE TARGET: <span style="color:var(--text-main); margin-left:5px;">+1.5°C MAX</span>
+        </div>
+        
+        <h1 class="hero-title">
+            <div class="decode-text" data-text="Инженерия">Инженерия</div>
+            <div class="decode-text" data-text="Жизнестойких">Жизнестойких</div>
+            <span class="highlight decode-text" data-text="Городов">Городов</span>
+        </h1>
+        
+        <p class="gs-fade" style="max-width: 700px; font-size: 1.15rem; color: var(--text-muted);">
+            Переход от линейного потребления к замкнутым циклам. Симбиоз природоподобных технологий (Nature-based Solutions), IoT-сетей и архитектурной физики для создания углеродно-нейтральных мегаполисов.
+        </p>
+
+        <div class="data-metrics mono gs-fade">
+            <div class="metric-card">
+                <p>Урбанизация (К 2050)</p>
+                <h4 class="counter" data-target="68">0</h4>
+                <span>% НАСЕЛЕНИЯ ЗЕМЛИ</span>
+            </div>
+            <div class="metric-card">
+                <p>Снижение Выбросов</p>
+                <h4 class="counter" data-target="70">0</h4>
+                <span style="color: var(--water-cyan);">% ЦЕЛЬ К 2030 (IPCC)</span>
+            </div>
+            <div class="metric-card">
+                <p>Эффективность Рециклинга</p>
+                <h4><span class="counter" data-target="99.9">0</span>%</h4>
+                <span style="color: var(--solar-gold);">CLOSED-LOOP TARGET</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="metabolism">
+        <span class="sec-label mono">SYSTEM ARCHITECTURE</span>
+        <h2 class="sec-title decode-text" data-text="Urban Metabolism">Urban Metabolism</h2>
+        <p style="margin-bottom: 3rem; color: var(--text-muted); max-width: 800px;">Городской метаболизм — это модель, анализирующая потоки материалов и энергии в городах. Традиционные города работают по линейной модели (Take-Make-Dispose). Города будущего внедряют циркулярную экономику (Closed-Loop).</p>
+
+        
+
+        <div class="metabolism-grid mt-4">
+            <div class="info-glass gs-up">
+                <h3 style="font-size: 2rem; margin-bottom: 1rem;">15-Minute City</h3>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Концепция Карлоса Морено: полицентричный город, где 100% ежедневных потребностей (работа, учеба, медицина, парки) доступны в пределах 15 минут ходьбы или езды на велосипеде. Это разрушает парадигму маятниковой миграции.</p>
+                <div class="spec-box" style="border-color: var(--eco-neon); color: var(--eco-neon);">
+                    > KPI: Снижение транспортных выбросов CO2 на 45%.<br>
+                    > Увеличение активной мобильности (Active Mobility).
+                </div>
+            </div>
+
+            <div class="flow-diagram">
+                <div class="flow-step gs-up">
+                    <h4 class="mono">01. INPUT: Возобновляемая энергия</h4>
+                    <p>Интеграция BIPV (Building-Integrated Photovoltaics) — солнечные панели, встроенные в фасады и окна зданий, генерирующие энергию прямо в точке потребления.</p>
+                </div>
+                <div class="flow-step gs-up">
+                    <h4 class="mono">02. PROCESS: Симбиоз производств</h4>
+                    <p>Отходы одного процесса становятся сырьем для другого (Industrial Symbiosis). Избыточное тепло дата-центров направляется на обогрев жилых кварталов.</p>
+                </div>
+                <div class="flow-step gs-up">
+                    <h4 class="mono">03. OUTPUT: Нулевые отходы</h4>
+                    <p>Органические отходы перерабатываются в биогаз через анаэробное сбраживание, возвращая питательные вещества в вертикальные городские фермы.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="water">
+        <span class="sec-label mono" style="color: var(--water-cyan);">BLUE-GREEN INFRASTRUCTURE</span>
+        <h2 class="sec-title decode-text" data-text="Концепция Sponge City">Концепция Sponge City</h2>
+        <p style="margin-bottom: 3rem; color: var(--text-muted); max-width: 800px;">Вместо «серой» инфраструктуры (бетонные трубы и коллекторы), которая быстро отводит воду, «Города-губки» используют природоподобные решения для впитывания, очистки и сохранения ливневых вод.</p>
+        
+        
+
+        <div class="tech-grid">
+            <div class="tech-card gs-up">
+                <span class="tc-icon">💧</span>
+                <h3 class="mono">Permeable Pavements</h3>
+                <p>Водопроницаемые покрытия (пористый асфальт, брусчатка с зазорами). Позволяют воде просачиваться в грунт, восстанавливая водоносные горизонты.</p>
+                <div class="spec-box">
+                    Коэффициент стока (Runoff Coeff): 0.15 - 0.30<br>
+                    (Обычный асфальт: 0.85 - 0.95)
+                </div>
+            </div>
+            <div class="tech-card gs-up">
+                <span class="tc-icon">🌿</span>
+                <h3 class="mono">Bioswales</h3>
+                <p>Биодренажные канавы с влаголюбивой растительностью. Они замедляют поток воды, фильтруют тяжелые металлы и микропластик с помощью корневой системы.</p>
+                <div class="spec-box">
+                    Снижение пиковой нагрузки на канализацию: до 80%
+                </div>
+            </div>
+            <div class="tech-card gs-up">
+                <span class="tc-icon">🏙️</span>
+                <h3 class="mono">Green Roofs</h3>
+                <p>Зеленые крыши не только удерживают до 70% дождевой воды, но и защищают гидроизоляцию от УФ-лучей, продлевая срок службы крыши в 2-3 раза.</p>
+                <div class="spec-box">
+                    Снижение эффекта теплового острова (UHI).<br>
+                    Охлаждение поверхности на 15-20°C.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    
+
+    <section id="energy" class="energy-section">
+        <span class="sec-label mono" style="color: var(--solar-gold);">ENERGY RESILIENCE</span>
+        <h2 class="sec-title decode-text" data-text="Smart Microgrids & V2G">Smart Microgrids & V2G</h2>
+        <p style="color: var(--text-muted); max-width: 800px;">Децентрализация энергосетей. Микросеть (Microgrid) может отключаться от основной сети во время аварий, обеспечивая автономность района за счет локальных аккумуляторов и солнечной энергии.</p>
+        
+        
+
+        <div class="energy-stats gs-up">
+            <div class="e-stat">
+                <h4 class="counter" data-target="100">0</h4>
+                <span>% Возобновляемой генерации (Цель)</span>
+            </div>
+            <div class="e-stat">
+                <h4 style="color: var(--water-cyan);">V2G</h4>
+                <span style="color: var(--text-main);">Vehicle-to-Grid Technology</span>
+                <p style="font-size: 0.8rem; margin-top: 10px; color: var(--text-muted); text-transform: none;">Аккумуляторы припаркованных электромобилей отдают энергию в сеть в часы пик, выравнивая нагрузку.</p>
+            </div>
+            <div class="e-stat">
+                <h4 style="color: var(--eco-neon);">BEMS</h4>
+                <span style="color: var(--text-main);">Building Energy Management</span>
+                <p style="font-size: 0.8rem; margin-top: 10px; color: var(--text-muted); text-transform: none;">IoT-датчики и AI управляют HVAC (отоплением и вентиляцией), экономя до 30% энергии.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="intel">
+        <div style="text-align: center; margin-bottom: 4rem;">
+            <span class="sec-label mono">KNOWLEDGE BASE</span>
+            <h2 class="sec-title decode-text" data-text="Urban Ecology Data Vault">Urban Ecology Data Vault</h2>
+        </div>
+
+        <div class="db-container gs-up">
+            <div class="db-row">
+                <div class="db-query">
+                    <span class="mono">01. Эффект городского теплового острова (UHI)</span>
+                    <span class="mono" style="color: var(--eco-neon);">+</span>
+                </div>
+                <div class="db-response">
+                    <p>Метеорологический феномен, при котором температура в городе на 2–8°C выше, чем в пригороде. Причины:</p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Низкое <b>Альбедо</b> (отражательная способность) асфальта и темных крыш.</li>
+                        <li>Снижение эвапотранспирации (испарения воды растениями из-за вырубки деревьев).</li>
+                        <li>Антропогенное тепло от транспорта и кондиционеров.</li>
+                    </ul>
+                    <span class="formula">ΔT(UHI) = T_urban - T_rural</span>
+                    <p>Решения: «Прохладные крыши» (Cool Roofs с высоким альбедо > 0.65), увеличение площади зеленых насаждений (Canopy Cover).</p>
+                </div>
+            </div>
+            
+            <div class="db-row">
+                <div class="db-query">
+                    <span class="mono">02. Что такое Life Cycle Assessment (LCA)?</span>
+                    <span class="mono" style="color: var(--eco-neon);">+</span>
+                </div>
+                <div class="db-response">
+                    <p>Оценка жизненного цикла — это научная методология количественной оценки воздействия продукта, здания или процесса на окружающую среду "от колыбели до могилы" (Cradle-to-Grave).</p>
+                    <p style="margin-top: 10px;">В экологичном строительстве оценивается не только энергия на отопление (Operational Carbon), но и <b>Воплощенный углерод (Embodied Carbon)</b> — выбросы CO2 при добыче сырья, производстве бетона/стали, транспортировке и сносе здания.</p>
+                    <p style="margin-top: 10px;">Именно поэтому реконструкция старых зданий часто экологичнее строительства новых, а использование Cross-Laminated Timber (CLT — деревянные панели) предпочтительнее железобетона.</p>
+                </div>
+            </div>
+
+            <div class="db-row">
+                <div class="db-query">
+                    <span class="mono">03. Сертификации LEED и BREEAM</span>
+                    <span class="mono" style="color: var(--eco-neon);">+</span>
+                </div>
+                <div class="db-response">
+                    <p>Ведущие мировые стандарты «Зеленого строительства» (Green Building). Здания оцениваются по балльной системе в категориях:</p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Энергоэффективность и защита атмосферы.</li>
+                        <li>Эффективное использование воды (сбор дождевой воды, безводные писсуары).</li>
+                        <li>Качество внутренней среды (IEQ) — датчики CO2, летучие органические соединения (VOC), естественное освещение.</li>
+                        <li>Использование экологичных материалов и ресурсов.</li>
+                    </ul>
+                    <p style="margin-top: 10px;">Здания с сертификатом LEED Platinum потребляют в среднем на 25-30% меньше энергии и на 11% меньше воды, чем стандартные.</p>
+                </div>
+            </div>
+            
+            <div class="db-row">
+                <div class="db-query">
+                    <span class="mono">04. Технология Direct Air Capture (DAC)</span>
+                    <span class="mono" style="color: var(--eco-neon);">+</span>
+                </div>
+                <div class="db-response">
+                    <p>Прямой захват воздуха — это инженерный процесс извлечения CO2 непосредственно из атмосферы с помощью огромных вентиляторов и химических сорбентов (жидких растворителей или твердых фильтров).</p>
+                    <p style="margin-top: 10px;">Захваченный углекислый газ затем сжимается и либо закачивается глубоко под землю для геологического хранения (навсегда), либо используется для производства синтетического углеродно-нейтрального топлива или бетона (Утилизация углерода — CCUS).</p>
+                </div>
+            </div>
+        </div>
+    </section>
+<a href="index.html" class="btn-return">Вернуться</a>
+    <footer>
+        <div class="mono" style="font-size: 0.85rem; color: var(--text-muted);">
+            ECO_SYMBIOSIS KERNEL v3.0 // BUILD 2026.04
+        </div>
+        <div class="mono" style="color: var(--eco-neon); font-weight: 700; font-size: 0.85rem;">
+            SUSTAINABILITY PROTOCOL ACTIVE.
+        </div>
+    </footer>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // --- CUSTOM CURSOR ---
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorRing = document.getElementById('cursor-ring');
+
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+            
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+            
+            cursorRing.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 400, fill: "forwards" });
+        });
+
+        // Hover effect
+        const interactives = document.querySelectorAll('a, .db-query, .tech-card, .flow-step');
+        interactives.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorRing.style.width = '60px';
+                cursorRing.style.height = '60px';
+                cursorRing.style.backgroundColor = 'rgba(0, 255, 102, 0.1)';
+                cursorRing.style.borderColor = 'transparent';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorRing.style.width = '40px';
+                cursorRing.style.height = '40px';
+                cursorRing.style.backgroundColor = 'transparent';
+                cursorRing.style.borderColor = 'var(--eco-neon)';
+            });
+        });
+
+        // --- ORGANIC TEXT REVEAL EFFECT ---
+        class DecodeText {
+            constructor(el) {
+                this.el = el;
+                this.chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*';
+                this.original = el.getAttribute('data-text');
+                this.update = this.update.bind(this);
+            }
+            start() {
+                this.frame = 0;
+                this.queue = [];
+                for (let i = 0; i < this.original.length; i++) {
+                    const char = this.original[i];
+                    // longer organic delay
+                    const start = Math.floor(Math.random() * 50); 
+                    const end = start + Math.floor(Math.random() * 50);
+                    this.queue.push({ char, start, end, current: '' });
+                }
+                cancelAnimationFrame(this.frameRequest);
+                this.update();
+            }
+            update() {
+                let output = '';
+                let complete = 0;
+                for (let i = 0; i < this.queue.length; i++) {
+                    let { char, start, end, current } = this.queue[i];
+                    if (this.frame >= end) {
+                        complete++;
+                        output += char;
+                    } else if (this.frame >= start) {
+                        const randomChar = this.chars[Math.floor(Math.random() * this.chars.length)];
+                        output += `<span style="opacity: 0.5; font-family: 'JetBrains Mono';">${randomChar}</span>`;
+                    } else {
+                        output += `<span style="opacity: 0;">_</span>`;
+                    }
+                }
+                this.el.innerHTML = output;
+                if (complete === this.queue.length) {
+                    // done
+                } else {
+                    this.frameRequest = requestAnimationFrame(this.update);
+                    this.frame++;
+                }
+            }
+        }
+
+        window.addEventListener('load', () => {
+            
+            // Text Decode Initialization
+            document.querySelectorAll('.decode-text').forEach(el => {
+                const fx = new DecodeText(el);
+                ScrollTrigger.create({
+                    trigger: el,
+                    start: "top 85%",
+                    onEnter: () => fx.start(),
+                    once: true
+                });
+            });
+
+            // Counters
+            gsap.utils.toArray('.counter').forEach(counter => {
+                const target = parseFloat(counter.getAttribute('data-target'));
+                const isDecimal = target % 1 !== 0;
+                
+                gsap.to(counter, {
+                    scrollTrigger: { trigger: counter, start: "top 90%" },
+                    innerText: target,
+                    duration: 2.5,
+                    snap: { innerText: isDecimal ? 0.1 : 1 },
+                    ease: "power2.out",
+                    onUpdate: function() {
+                        if(isDecimal) {
+                            counter.innerHTML = parseFloat(this.targets()[0].innerText).toFixed(1);
+                        }
+                    }
+                });
+            });
+
+            // Hero Fade In
+            gsap.from(".gs-fade", {
+                y: 30, opacity: 0, duration: 1.2, stagger: 0.2, ease: "power2.out", delay: 0.5
+            });
+
+            // Upward Reveals
+            gsap.utils.toArray('.gs-up').forEach(elem => {
+                gsap.from(elem, {
+                    scrollTrigger: { trigger: elem, start: "top 85%" },
+                    y: 50, opacity: 0, duration: 0.8, ease: "power3.out"
+                });
+            });
+
+            // Database Accordion Logic
+            document.querySelectorAll('.db-query').forEach(query => {
+                query.addEventListener('click', () => {
+                    const row = query.parentElement;
+                    const icon = query.querySelector('.mono:last-child');
+                    
+                    // Close others
+                    document.querySelectorAll('.db-row').forEach(item => {
+                        if (item !== row) {
+                            item.classList.remove('active');
+                            item.querySelector('.mono:last-child').innerText = '+';
+                        }
+                    });
+
+                    // Toggle current
+                    row.classList.toggle('active');
+                    icon.innerText = row.classList.contains('active') ? '-' : '+';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
